@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="V-Calc">
+<meta name="application-name" content="V-Calc">
+<meta name="theme-color" content="#05070a">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src data: 'self'; worker-src 'self'; connect-src 'self'">
+<title>V-Calc · Mk.V</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#05070a;--bg2:#0b1016;--panel:#0d141c;--line:#1b2a36;--amber:#FF6B00;--amber2:#FF9500;--cyan:#00F0FF;--green:#00FF66;--red:#FF3B5C;--txt:#d9e6ee;--dim:#7d93a3;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:16px}
+body{background-image:linear-gradient(rgba(0,240,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.035) 1px,transparent 1px);background-size:22px 22px;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);z-index:50}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#05070a 70%,rgba(5,7,10,.85));padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{white-space:nowrap;font-family:var(--mono);font-weight:800;letter-spacing:.14em;font-size:18px;color:var(--amber2);text-shadow:0 0 12px rgba(255,107,0,.55)}
+.logo b{color:var(--cyan);text-shadow:0 0 10px rgba(0,240,255,.6)}
+.sub{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.12em;margin-top:2px}
+.stat{font-family:var(--mono);font-size:10.5px;flex:1;text-align:right;color:var(--cyan)}
+.stat .on{color:var(--green)}
+.search{margin-top:8px;width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);font-size:16px;padding:11px 12px;font-family:var(--mono);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);outline:none}
+.search:focus{border-color:var(--cyan)}
+main{padding:12px 12px 0}
+.modhead{font-family:var(--mono);color:var(--cyan);font-size:12px;letter-spacing:.2em;margin:6px 2px 10px;display:flex;align-items:center;gap:8px}
+.modhead:before{content:"";width:8px;height:8px;border:1.5px solid var(--cyan);transform:rotate(45deg)}
+.banner{border:1px solid var(--amber);background:rgba(255,107,0,.1);color:var(--amber2);font-family:var(--mono);font-size:12.5px;line-height:1.45;padding:10px 12px;margin:0 0 12px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.card{position:relative;background:linear-gradient(160deg,var(--panel),#080d12);border:1px solid var(--line);margin:0 0 12px;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.card:before,.card:after{content:"";position:absolute;width:14px;height:14px;border-color:var(--cyan);border-style:solid;opacity:.8;pointer-events:none}
+.card:before{top:5px;right:5px;border-width:2px 2px 0 0}
+.card:after{bottom:5px;left:5px;border-width:0 0 2px 2px}
+.ch{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;color:var(--txt);padding:15px 16px;min-height:56px;text-align:left;cursor:pointer;font:inherit}
+.ch .t{font-weight:700;font-size:16px}
+.ch .k{font-family:var(--mono);font-size:10.5px;color:var(--amber2);letter-spacing:.12em;margin-top:3px}
+.ch .ar{font-family:var(--mono);color:var(--cyan);font-size:18px;transition:transform .2s}
+.card.open .ch .ar{transform:rotate(90deg)}
+.cb{display:none;padding:0 14px 16px}
+.card.open .cb{display:block}
+.ex{font-family:var(--mono);font-size:11px;color:var(--amber2);border-left:2px solid var(--amber);padding:4px 8px;margin:0 0 10px;background:rgba(255,107,0,.06)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.w{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--dim);font-family:var(--mono);letter-spacing:.03em;line-height:1.25}
+.iw{display:flex;align-items:stretch;background:var(--bg2);border:1px solid var(--line);min-height:46px}
+.iw:focus-within{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(0,240,255,.25)}
+.iw input,.iw select,.iw textarea{flex:1;min-width:0;background:transparent;border:0;color:#fff;font-size:17px;font-family:var(--mono);padding:10px 8px;outline:none}
+.iw select{font-size:15px;-webkit-appearance:none;appearance:none}
+.iw textarea{min-height:64px;resize:vertical;font-size:15px}
+.iw .u{display:flex;align-items:center;padding:0 8px;color:var(--amber2);font-family:var(--mono);font-size:13px}
+.pm{background:none;border:0;border-left:1px solid var(--line);color:var(--cyan);font-family:var(--mono);font-size:15px;width:38px;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px;background:var(--bg2);border:1px solid var(--line);grid-column:1/-1;font-size:14px;line-height:1.35;min-height:46px}
+.chk input{width:22px;height:22px;accent-color:var(--green);flex:none;margin:0}
+.chk small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.res{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.r{border:1px solid var(--line);border-left:3px solid var(--cyan);background:rgba(0,240,255,.03);padding:10px 12px}
+.r.g{border-left-color:var(--green)}.r.a{border-left-color:var(--amber2)}.r.b{border-left-color:var(--red)}
+.rt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rl{font-size:12px;color:var(--dim);font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.rv{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--amber2);text-shadow:0 0 10px rgba(255,149,0,.35);word-break:break-all;margin-top:2px}
+.bd{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;padding:3px 7px;border:1px solid;white-space:nowrap}
+.bd.g{color:var(--green);border-color:var(--green);background:rgba(0,255,102,.08)}
+.bd.a{color:var(--amber2);border-color:var(--amber2);background:rgba(255,149,0,.08)}
+.bd.b{color:var(--red);border-color:var(--red);background:rgba(255,59,92,.08)}
+.rd{font-size:13.5px;line-height:1.45;margin-top:5px;color:var(--txt)}
+.ri{font-size:12.5px;line-height:1.45;margin-top:5px;color:var(--dim)}
+.ri b{color:var(--cyan);font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.08em}
+.fx{margin-top:12px;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--cyan);background:#04090d;border:1px dashed rgba(0,240,255,.35);padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+.fx:before{content:"FORMULA";display:block;color:var(--amber2);font-size:10px;letter-spacing:.2em;margin-bottom:4px}
+.why{margin-top:10px;font-size:13px;line-height:1.5;color:var(--dim)}
+.why b{color:var(--txt)}
+.mini{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mc{border:1px solid var(--line);padding:8px 10px;background:#070c11}
+.mc h4{margin:0 0 6px;font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:.1em;font-weight:600}
+.mrow{display:flex;justify-content:space-between;font-family:var(--mono);font-size:13.5px;padding:3px 0;border-bottom:1px solid rgba(27,42,54,.6)}
+.mrow:last-child{border-bottom:0}
+.mrow span:last-child{color:var(--amber2)}
+.mrow.hl span{color:var(--green)!important}
+.err{color:var(--red);font-family:var(--mono);font-size:13px;margin-top:10px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(5,7,10,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
+nav button{background:none;border:0;color:var(--dim);font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:9px 0 10px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+nav button i{font-style:normal;font-size:17px;font-weight:800;letter-spacing:0}
+nav button.on{color:var(--amber2)}
+nav button.on i{color:var(--cyan);text-shadow:0 0 10px rgba(0,240,255,.7)}
+.lib{border:1px solid var(--line);background:var(--panel);padding:12px;margin-bottom:10px}
+.lib h3{margin:0;font-size:15px}
+.lib .cat{font-family:var(--mono);font-size:10px;color:var(--amber2);letter-spacing:.14em}
+.lib .fx{margin-top:8px}
+.lib p{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--dim)}
+.lib p b{color:var(--txt)}
+.btn{display:inline-block;margin-top:8px;background:rgba(0,240,255,.08);border:1px solid var(--cyan);color:var(--cyan);font-family:var(--mono);font-size:13px;padding:10px 14px;min-height:44px;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.btn.am{border-color:var(--amber2);color:var(--amber2);background:rgba(255,149,0,.08)}
+.foot{font-family:var(--mono);font-size:10.5px;color:var(--dim);text-align:center;padding:14px 10px 18px;line-height:1.6}
+.hidden{display:none!important}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div><div class="logo">V<b>-</b>CALC <b>//</b> MK.V</div><div class="sub">INSTITUTIONAL CALC · HUD</div></div>
+    <div class="stat"><div id="clock">—</div><div id="net"></div></div>
+  </div>
+  <input id="q" class="search" type="search" placeholder="⌕ search: ROIC, theta, CCC…" autocomplete="off" autocapitalize="off" autocorrect="off">
+</header>
+<main></main>
+<nav></nav>
+<script>
+/*CORE-BEGIN*//* V-CALC CORE — pure math, no DOM. Shared by the app and the node tests. */
+(function (root) {
+  'use strict';
+  var M = {};
+
+  // ---------- Normal distribution ----------
+  // erf via Abramowitz-Stegun 7.1.26 is ~1e-7; we use a higher-precision series/continued fraction.
+  function erf(x) {
+    var s = x < 0 ? -1 : 1; x = Math.abs(x);
+    if (x < 3) { // Taylor series
+      var sum = x, term = x, n = 0;
+      while (Math.abs(term) > 1e-16 * Math.abs(sum) && n < 200) {
+        n++; term *= -x * x / n;
+        sum += term / (2 * n + 1);
+      }
+      return s * 2 / Math.sqrt(Math.PI) * sum;
+    }
+    // continued fraction for erfc (Lentz)
+    var t = 0, k;
+    for (k = 60; k >= 1; k--) t = (k / 2) / (x + t);
+    var erfc = Math.exp(-x * x) / Math.sqrt(Math.PI) / (x + t);
+    return s * (1 - erfc);
+  }
+  M.erf = erf;
+  M.normCdf = function (x) { return 0.5 * (1 + erf(x / Math.SQRT2)); };
+  M.normPdf = function (x) { return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI); };
+
+  // ---------- Black-Scholes(-Merton) with continuous dividend yield q ----------
+  M.bs = function (S, K, r, sigma, T, q, type) {
+    q = q || 0; type = type || 'call';
+    var N = M.normCdf, n = M.normPdf;
+    var sqT = Math.sqrt(T);
+    var d1 = (Math.log(S / K) + (r - q + sigma * sigma / 2) * T) / (sigma * sqT);
+    var d2 = d1 - sigma * sqT;
+    var dq = Math.exp(-q * T), dr = Math.exp(-r * T);
+    var o = { d1: d1, d2: d2 };
+    o.gamma = dq * n(d1) / (S * sigma * sqT);
+    o.vega = S * dq * n(d1) * sqT / 100;            // per 1 vol point
+    if (type === 'call') {
+      o.price = S * dq * N(d1) - K * dr * N(d2);
+      o.delta = dq * N(d1);
+      o.thetaYear = -S * dq * n(d1) * sigma / (2 * sqT) - r * K * dr * N(d2) + q * S * dq * N(d1);
+      o.rho = K * T * dr * N(d2) / 100;               // per 1% rate
+      o.probITM = N(d2);
+    } else {
+      o.price = K * dr * N(-d2) - S * dq * N(-d1);
+      o.delta = dq * (N(d1) - 1);
+      o.thetaYear = -S * dq * n(d1) * sigma / (2 * sqT) + r * K * dr * N(-d2) - q * S * dq * N(-d1);
+      o.rho = -K * T * dr * N(-d2) / 100;
+      o.probITM = N(-d2);
+    }
+    o.thetaDay = o.thetaYear / 365;
+    return o;
+  };
+
+  // Implied volatility: Newton-Raphson with bisection fallback
+  M.impliedVol = function (price, S, K, r, T, q, type) {
+    q = q || 0;
+    var intrinsicLow = type === 'call'
+      ? Math.max(0, S * Math.exp(-q * T) - K * Math.exp(-r * T))
+      : Math.max(0, K * Math.exp(-r * T) - S * Math.exp(-q * T));
+    if (price <= intrinsicLow + 1e-12) return NaN;
+    var sig = 0.3, i;
+    for (i = 0; i < 50; i++) {
+      var o = M.bs(S, K, r, sig, T, q, type);
+      var diff = o.price - price;
+      if (Math.abs(diff) < 1e-10) return sig;
+      var v = o.vega * 100;
+      if (v < 1e-10) break;
+      var nx = sig - diff / v;
+      if (!(nx > 0.0001 && nx < 10)) break;
+      sig = nx;
+    }
+    var lo = 1e-6, hi = 10;
+    for (i = 0; i < 200; i++) {
+      var mid = (lo + hi) / 2;
+      if (M.bs(S, K, r, mid, T, q, type).price > price) hi = mid; else lo = mid;
+      if (hi - lo < 1e-12) break;
+    }
+    return (lo + hi) / 2;
+  };
+
+  M.expectedMove = function (S, iv, days) { return S * iv * Math.sqrt(days / 365); };
+  // C - P = S e^{-qT} - K e^{-rT}
+  M.parityPut = function (C, S, K, r, T, q) { q = q || 0; return C - S * Math.exp(-q * T) + K * Math.exp(-r * T); };
+  M.parityCall = function (P, S, K, r, T, q) { q = q || 0; return P + S * Math.exp(-q * T) - K * Math.exp(-r * T); };
+
+  // Option strategy payoffs at expiry (per share). Returns {be, maxProfit, maxLoss} (Infinity allowed)
+  M.strategy = function (kind, p) {
+    var prem = p.prem, K = p.K, S0 = p.S0, K1 = p.K1, K2 = p.K2, w = (K2 - K1);
+    switch (kind) {
+      case 'longCall': return { be: K + prem, maxProfit: Infinity, maxLoss: prem };
+      case 'longPut': return { be: K - prem, maxProfit: K - prem, maxLoss: prem };
+      case 'coveredCall': return { be: S0 - prem, maxProfit: K - S0 + prem, maxLoss: S0 - prem };
+      case 'csp': return { be: K - prem, maxProfit: prem, maxLoss: K - prem };
+      case 'bullCall': return { be: K1 + prem, maxProfit: w - prem, maxLoss: prem };       // debit
+      case 'bearPut': return { be: K2 - prem, maxProfit: w - prem, maxLoss: prem };        // debit
+      case 'bullPut': return { be: K2 - prem, maxProfit: prem, maxLoss: w - prem };        // credit
+      case 'bearCall': return { be: K1 + prem, maxProfit: prem, maxLoss: w - prem };       // credit
+    }
+    return null;
+  };
+  M.payoffAt = function (kind, p, ST) {
+    var c = function (k) { return Math.max(0, ST - k); }, pu = function (k) { return Math.max(0, k - ST); };
+    switch (kind) {
+      case 'longCall': return c(p.K) - p.prem;
+      case 'longPut': return pu(p.K) - p.prem;
+      case 'coveredCall': return ST - p.S0 - c(p.K) + p.prem;
+      case 'csp': return p.prem - pu(p.K);
+      case 'bullCall': return c(p.K1) - c(p.K2) - p.prem;
+      case 'bearPut': return pu(p.K2) - pu(p.K1) - p.prem;
+      case 'bullPut': return p.prem - pu(p.K2) + pu(p.K1);
+      case 'bearCall': return p.prem - c(p.K1) + c(p.K2);
+    }
+  };
+
+  // ---------- Time value of money (HP 12C / BA II Plus sign convention) ----------
+  // pv*(1+i)^n + pmt*(1+i*b)*((1+i)^n-1)/i + fv = 0 ; i = periodic rate, b = 1 for BGN
+  function tvmF(n, i, pv, pmt, fv, b) {
+    if (Math.abs(i) < 1e-12) return pv + pmt * n + fv;
+    var g = Math.pow(1 + i, n);
+    return pv * g + pmt * (1 + i * b) * (g - 1) / i + fv;
+  }
+  M.tvmF = tvmF;
+  M.tvm = function (solve, a) { // a: {n, iy (annual %), py, pv, pmt, fv, bgn}
+    var py = a.py || 1, b = a.bgn ? 1 : 0, i = a.iy / 100 / py, n = a.n, pv = a.pv, pmt = a.pmt, fv = a.fv, g;
+    if (solve === 'fv') {
+      if (Math.abs(i) < 1e-12) return -(pv + pmt * n);
+      g = Math.pow(1 + i, n); return -(pv * g + pmt * (1 + i * b) * (g - 1) / i);
+    }
+    if (solve === 'pv') {
+      if (Math.abs(i) < 1e-12) return -(fv + pmt * n);
+      g = Math.pow(1 + i, n); return -(fv + pmt * (1 + i * b) * (g - 1) / i) / g;
+    }
+    if (solve === 'pmt') {
+      if (Math.abs(i) < 1e-12) return -(pv + fv) / n;
+      g = Math.pow(1 + i, n); return -(pv * g + fv) * i / ((1 + i * b) * (g - 1));
+    }
+    if (solve === 'n') {
+      if (Math.abs(i) < 1e-12) return -(pv + fv) / pmt;
+      var A = pmt * (1 + i * b) / i, x = (A - fv) / (pv + A);
+      return x > 0 ? Math.log(x) / Math.log(1 + i) : NaN;
+    }
+    if (solve === 'iy') {
+      var f = function (r) { return tvmF(n, r, pv, pmt, fv, b); };
+      var r = M.findRoot(f, -0.99, 5, 0.01);
+      return isNaN(r) ? NaN : r * py * 100;
+    }
+  };
+
+  // Generic root finder: Newton (numeric derivative) then scan + bisection
+  M.findRoot = function (f, lo, hi, guess) {
+    var x = guess, i;
+    for (i = 0; i < 60; i++) {
+      var fx = f(x); if (!isFinite(fx)) break;
+      if (Math.abs(fx) < 1e-10) return x;
+      var h = 1e-7 * Math.max(1, Math.abs(x)), d = (f(x + h) - f(x - h)) / (2 * h);
+      if (!isFinite(d) || Math.abs(d) < 1e-14) break;
+      var nx = x - fx / d;
+      if (!(nx > lo && nx < hi)) break;
+      if (Math.abs(nx - x) < 1e-13) return nx;
+      x = nx;
+    }
+    // scan for a sign change
+    var steps = 400, a = lo + 1e-9, fa = f(a), bb, fb;
+    for (i = 1; i <= steps; i++) {
+      bb = lo + (hi - lo) * i / steps; fb = f(bb);
+      if (isFinite(fa) && isFinite(fb) && fa * fb <= 0) break;
+      a = bb; fa = fb;
+    }
+    if (i > steps) return NaN;
+    for (i = 0; i < 300; i++) {
+      var m = (a + bb) / 2, fm = f(m);
+      if (fa * fm <= 0) { bb = m; fb = fm; } else { a = m; fa = fm; }
+      if (Math.abs(bb - a) < 1e-14) break;
+    }
+    return (a + bb) / 2;
+  };
+
+  M.npv = function (rate, cfs) { // cfs[0] at t=0
+    var s = 0; for (var t = 0; t < cfs.length; t++) s += cfs[t] / Math.pow(1 + rate, t); return s;
+  };
+  M.irr = function (cfs) { return M.findRoot(function (r) { return M.npv(r, cfs); }, -0.99, 10, 0.1); };
+  M.paybackPeriod = function (cfs) {
+    var cum = cfs[0];
+    for (var t = 1; t < cfs.length; t++) {
+      var prev = cum; cum += cfs[t];
+      if (prev < 0 && cum >= 0) return t - 1 + (-prev) / cfs[t];
+    }
+    return NaN;
+  };
+
+  // Amortization summary
+  M.amort = function (principal, aprPct, years, py) {
+    py = py || 12; var n = Math.round(years * py), i = aprPct / 100 / py;
+    var pmt = i === 0 ? principal / n : principal * i / (1 - Math.pow(1 + i, -n));
+    var bal = principal, y1i = 0, y1p = 0, totalI = 0, yearly = [];
+    var yi = 0, yp = 0;
+    for (var k = 1; k <= n; k++) {
+      var int = bal * i, pr = pmt - int; bal -= pr; totalI += int; yi += int; yp += pr;
+      if (k % py === 0 || k === n) { yearly.push({ year: Math.ceil(k / py), interest: yi, principal: yp, balance: Math.max(0, bal) }); yi = 0; yp = 0; }
+    }
+    y1i = yearly[0].interest; y1p = yearly[0].principal;
+    return { pmt: pmt, n: n, totalInterest: totalI, totalPaid: pmt * n, y1Interest: y1i, y1Principal: y1p, yearly: yearly };
+  };
+  M.balanceAfter = function (principal, aprPct, years, py, k) {
+    var n = Math.round(years * py), i = aprPct / 100 / py;
+    if (i === 0) return principal * (1 - k / n);
+    var pmt = principal * i / (1 - Math.pow(1 + i, -n));
+    return principal * Math.pow(1 + i, k) - pmt * (Math.pow(1 + i, k) - 1) / i;
+  };
+
+  // Bonds
+  M.bondPrice = function (face, couponPct, ytmPct, years, freq) {
+    freq = freq || 2; var n = Math.round(years * freq), c = face * couponPct / 100 / freq, y = ytmPct / 100 / freq;
+    if (Math.abs(y) < 1e-12) return c * n + face;
+    return c * (1 - Math.pow(1 + y, -n)) / y + face * Math.pow(1 + y, -n);
+  };
+  M.bondYTM = function (price, face, couponPct, years, freq) {
+    var r = M.findRoot(function (y) { return M.bondPrice(face, couponPct, y * 100, years, freq) - price; }, -0.5, 2, couponPct / 100 || 0.05);
+    return r * 100;
+  };
+  M.macaulayDuration = function (face, couponPct, ytmPct, years, freq) {
+    freq = freq || 2; var n = Math.round(years * freq), c = face * couponPct / 100 / freq, y = ytmPct / 100 / freq, p = 0, w = 0;
+    for (var t = 1; t <= n; t++) { var cf = c + (t === n ? face : 0), dv = cf / Math.pow(1 + y, t); p += dv; w += t * dv; }
+    return w / p / freq;
+  };
+
+  M.cagr = function (begin, end, years) { return Math.pow(end / begin, 1 / years) - 1; };
+  M.rule72 = function (ratePct) { return 72 / ratePct; };
+  M.exactDouble = function (ratePct) { return Math.log(2) / Math.log(1 + ratePct / 100); };
+  M.realReturn = function (nomPct, infPct) { return ((1 + nomPct / 100) / (1 + infPct / 100) - 1) * 100; };
+
+  // ---------- Company analysis ----------
+  M.ccc = function (rev, cogs, ar, inv, ap, days) {
+    days = days || 365;
+    var dso = ar / rev * days, dio = inv / cogs * days, dpo = ap / cogs * days;
+    return { dso: dso, dio: dio, dpo: dpo, ccc: dso + dio - dpo };
+  };
+  M.dupont = function (ni, rev, assets, equity) {
+    var nm = ni / rev, at = rev / assets, lev = assets / equity;
+    return { netMargin: nm, assetTurnover: at, equityMultiplier: lev, roe: nm * at * lev, roa: ni / assets };
+  };
+  M.roic = function (ebit, taxRate, debt, equity, cash) {
+    var nopat = ebit * (1 - taxRate), ic = debt + equity - cash; return { nopat: nopat, ic: ic, roic: nopat / ic };
+  };
+  M.ev = function (mcap, debt, cash, pref, minority) { return mcap + debt + (pref || 0) + (minority || 0) - cash; };
+  M.altmanZ = function (wc, re, ebit, mve, sales, ta, tl) {
+    var A = wc / ta, B = re / ta, C = ebit / ta, D = mve / tl, E = sales / ta;
+    return { A: A, B: B, C: C, D: D, E: E, z: 1.2 * A + 1.4 * B + 3.3 * C + 0.6 * D + 1.0 * E };
+  };
+
+  // Two-stage DCF + Gordon terminal value. fcf0 = last 12m FCF.
+  M.dcf = function (p) { // {fcf0, g1, n1, g2, n2, wacc, gT, netDebt, shares}  rates as decimals
+    var f = p.fcf0, pvSum = 0, t = 0, rows = [];
+    for (var k = 0; k < p.n1; k++) { t++; f *= 1 + p.g1; var pv = f / Math.pow(1 + p.wacc, t); pvSum += pv; rows.push({ t: t, fcf: f, pv: pv }); }
+    for (k = 0; k < p.n2; k++) { t++; f *= 1 + p.g2; pv = f / Math.pow(1 + p.wacc, t); pvSum += pv; rows.push({ t: t, fcf: f, pv: pv }); }
+    if (p.wacc <= p.gT) return { error: 'WACC must be above terminal growth' };
+    var tv = f * (1 + p.gT) / (p.wacc - p.gT), pvTV = tv / Math.pow(1 + p.wacc, t);
+    var ev = pvSum + pvTV, eq = ev - p.netDebt;
+    return { rows: rows, pvStages: pvSum, tv: tv, pvTV: pvTV, ev: ev, equity: eq, perShare: eq / p.shares, tvShare: pvTV / ev, years: t };
+  };
+  M.reverseDcf = function (p, price) { // solve g1 such that perShare = price
+    var f = function (g) { var o = M.dcf(Object.assign({}, p, { g1: g })); return o.error ? NaN : o.perShare - price; };
+    return M.findRoot(f, -0.5, 1.5, 0.1);
+  };
+  M.grahamNumber = function (eps, bvps) { return eps > 0 && bvps > 0 ? Math.sqrt(22.5 * eps * bvps) : NaN; };
+
+  // ---------- Personal ----------
+  M.fvSeries = function (pv, monthly, ratePct, years) { // monthly compounding, end-of-month contributions
+    var i = ratePct / 100 / 12, n = Math.round(years * 12);
+    if (i === 0) return pv + monthly * n;
+    var g = Math.pow(1 + i, n); return pv * g + monthly * (g - 1) / i;
+  };
+  M.cardPayoff = function (balance, aprPct, payment) {
+    var i = aprPct / 100 / 12, bal = balance, months = 0, interest = 0;
+    if (payment <= bal * i) return { months: Infinity, interest: Infinity };
+    while (bal > 0.005 && months < 1200) {
+      var it = bal * i; interest += it; bal += it;
+      bal -= Math.min(payment, bal); months++;
+    }
+    return { months: months, interest: interest, totalPaid: balance + interest };
+  };
+  M.loanPmt = function (principal, aprPct, months) {
+    var i = aprPct / 100 / 12; return i === 0 ? principal / months : principal * i / (1 - Math.pow(1 + i, -months));
+  };
+
+  // Tiny safe expression evaluator for the scratchpad: + - * / ^ ( ) , numbers, vars, functions
+  M.evalExpr = function (src, vars) {
+    vars = vars || {}; var pos = 0, s = src.replace(/\s+/g, '');
+    var FN = { sqrt: Math.sqrt, ln: Math.log, log: Math.log10, exp: Math.exp, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, round: Math.round, floor: Math.floor, ceil: Math.ceil, N: M.normCdf, max: Math.max, min: Math.min };
+    var CONST = { pi: Math.PI, e: Math.E };
+    function peek() { return s[pos]; }
+    function expr() { var v = term(); while (peek() === '+' || peek() === '-') { var o = s[pos++], r = term(); v = o === '+' ? v + r : v - r; } return v; }
+    function term() { var v = power(); while (peek() === '*' || peek() === '/' || peek() === '%') { var o = s[pos++]; if (o === '%') { v = v / 100; continue; } var r = power(); v = o === '*' ? v * r : v / r; } return v; }
+    function power() { var b = unary(); if (peek() === '^') { pos++; return Math.pow(b, power()); } return b; }
+    function unary() { if (peek() === '-') { pos++; return -unary(); } if (peek() === '+') { pos++; return unary(); } return atom(); }
+    function atom() {
+      var m;
+      if (peek() === '(') { pos++; var v = expr(); if (s[pos++] !== ')') throw new Error('missing )'); return v; }
+      if ((m = /^\d*\.?\d+(e[+-]?\d+)?[kmb]?/i.exec(s.slice(pos)))) {
+        pos += m[0].length; var t = m[0], mul = 1, last = t.slice(-1).toLowerCase();
+        if (last === 'k') { mul = 1e3; t = t.slice(0, -1); } else if (last === 'm') { mul = 1e6; t = t.slice(0, -1); } else if (last === 'b') { mul = 1e9; t = t.slice(0, -1); }
+        return parseFloat(t) * mul;
+      }
+      if ((m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(pos)))) {
+        var name = m[0]; pos += name.length;
+        if (peek() === '(') {
+          pos++; var args = [expr()]; while (peek() === ',') { pos++; args.push(expr()); }
+          if (s[pos++] !== ')') throw new Error('missing )');
+          if (!FN[name]) throw new Error('unknown function ' + name); return FN[name].apply(null, args);
+        }
+        if (name in vars) return vars[name]; if (name in CONST) return CONST[name];
+        throw new Error('unknown name ' + name);
+      }
+      throw new Error('unexpected "' + (peek() || 'end') + '"');
+    }
+    var out = expr(); if (pos < s.length) throw new Error('unexpected "' + s[pos] + '"'); return out;
+  };
+
+  // ---------- Strategy legs, model P/L, probability of profit ----------
+  // A strategy = option legs (q: +1 long / -1 short) + stock shares + net cash at entry (credit +, debit -). All per share.
+  M.stratLegs = function (kind, p) {
+    var K = p.K, K1 = p.K1, K2 = p.K2, prem = p.prem;
+    switch (kind) {
+      case 'longCall': return { legs: [{ t: 'c', k: K, q: 1 }], stock: 0, cash: -prem };
+      case 'longPut': return { legs: [{ t: 'p', k: K, q: 1 }], stock: 0, cash: -prem };
+      case 'coveredCall': return { legs: [{ t: 'c', k: K, q: -1 }], stock: 1, cash: prem };
+      case 'csp': return { legs: [{ t: 'p', k: K, q: -1 }], stock: 0, cash: prem };
+      case 'bullCall': return { legs: [{ t: 'c', k: K1, q: 1 }, { t: 'c', k: K2, q: -1 }], stock: 0, cash: -prem };
+      case 'bearPut': return { legs: [{ t: 'p', k: K2, q: 1 }, { t: 'p', k: K1, q: -1 }], stock: 0, cash: -prem };
+      case 'bullPut': return { legs: [{ t: 'p', k: K2, q: -1 }, { t: 'p', k: K1, q: 1 }], stock: 0, cash: prem };
+      case 'bearCall': return { legs: [{ t: 'c', k: K1, q: -1 }, { t: 'c', k: K2, q: 1 }], stock: 0, cash: prem };
+    }
+    return null;
+  };
+  // Option value: Black-Scholes while time remains, intrinsic at expiry (T <= 0)
+  M.optValue = function (type, S, K, r, sigma, q, T) {
+    if (!(T > 0) || !(sigma > 0)) return type === 'call' ? Math.max(0, S - K) : Math.max(0, K - S);
+    return M.bs(S, K, r, sigma, T, q || 0, type).price;
+  };
+  // Model P/L per share of the whole position at stock price S with T years left (T = 0 is expiry)
+  M.stratPL = function (kind, p, S, T, r, sigma, q) {
+    var L = M.stratLegs(kind, p); if (!L) return NaN;
+    var v = L.cash + L.stock * (S - p.S0);
+    for (var i = 0; i < L.legs.length; i++) {
+      var g = L.legs[i];
+      v += g.q * M.optValue(g.t === 'c' ? 'call' : 'put', S, g.k, r, sigma, q, T);
+    }
+    return v;
+  };
+  // Model probability the position is profitable at expiry: lognormal stock at IV, risk-neutral drift
+  M.probProfit = function (kind, p, S, sigma, T, r, q) {
+    q = q || 0; if (!(sigma > 0) || !(T > 0) || !(S > 0)) return NaN;
+    var sd = sigma * Math.sqrt(T), mu = (r - q - sigma * sigma / 2) * T, dz = 0.002, sum = 0;
+    for (var z = -8 + dz / 2; z < 8; z += dz) {
+      var ST = S * Math.exp(mu + sd * z);
+      if (M.stratPL(kind, p, ST, 0, r, sigma, q) > 1e-9) sum += M.normPdf(z) * dz;
+    }
+    return Math.max(0, Math.min(1, sum));
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = M; else root.VC = M;
+})(this);
+/*CORE-END*/
+</script>
+<script>
+/* ---- app_1_head.js ---- */
+/* V-CALC APP — UI + calculator definitions. Depends on VC (core). Info only: no buy/sell/hold signals. */
+(function () {
+  'use strict';
+  var V = window.VC;
+  function fin(x) { return typeof x === 'number' && isFinite(x); }
+  function money(x, d) {
+    if (x === Infinity) return '∞'; if (!fin(x)) return '—';
+    var a = Math.abs(x), s = x < 0 ? '-$' : '$';
+    if (a >= 1e12) return s + (a / 1e12).toFixed(2) + 'T';
+    if (a >= 1e9) return s + (a / 1e9).toFixed(2) + 'B';
+    if (a >= 1e6) return s + (a / 1e6).toFixed(2) + 'M';
+    var dd = d == null ? (a < 100 ? 2 : 0) : d;
+    return s + a.toLocaleString('en-US', { minimumFractionDigits: dd, maximumFractionDigits: dd });
+  }
+  function money2(x) { return money(x, 2); }
+  function mm(x) { return fin(x) ? money(x * 1e6) : '—'; }
+  function pct(x, d) { return fin(x) ? (x * 100).toFixed(d == null ? 1 : d) + '%' : '—'; }
+  function num(x, d) { return fin(x) ? x.toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }) : (x === Infinity ? '∞' : '—'); }
+  function xx(x) { return fin(x) ? x.toFixed(1) + 'x' : '—'; }
+  function days(x) { return fin(x) ? x.toFixed(1) + ' days' : '—'; }
+  function yrs(x) { return fin(x) ? x.toFixed(1) + ' yrs' : '—'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function z(v, good, ok) { if (!fin(v)) return ''; return good(v) ? 'g' : ok(v) ? 'a' : 'b'; }
+  function zl(c) { return c === 'g' ? 'STRONG' : c === 'a' ? 'TYPICAL' : c === 'b' ? 'WEAK' : ''; }
+  function R(l, v, d, i, c, badge) { return { l: l, v: v, d: d, i: i, c: c || '', bd: badge || zl(c || '') }; }
+  function nowJST() { return new Date(Date.now() + 9 * 3600e3); }
+  function monthsLabel(m) { var d = nowJST(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + m); return d.toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  var EXCO = 'EXAMPLE: hypothetical "Example Co." ($ in millions). Replace with real 10-K/10-Q numbers.';
+  var C = [];
+  function add(o) { C.push(o); }
+
+/* ---- app_2_company_a.js ---- */
+  /* ===== COMPANY (part A) ===== */
+  add({ id: 'ccc', m: 'co', t: 'Cash Conversion Cycle', k: 'CCC · DSO · DIO · DPO', ex: EXCO,
+    in: [['rev', 'Revenue (annual)', 10000, '$M'], ['cogs', 'COGS (annual)', 5800, '$M'], ['ar', 'Accounts receivable', 1200, '$M'], ['inv', 'Inventory', 900, '$M'], ['ap', 'Accounts payable', 750, '$M']],
+    run: function (v) {
+      var o = V.ccc(v.rev, v.cogs, v.ar, v.inv, v.ap);
+      return { out: [
+        R('Cash Conversion Cycle', days(o.ccc), 'Days between paying cash for inventory and collecting cash from customers. Lower = less cash trapped in operations.', 'Negative CCC means suppliers fund the business (Costco-style retailers, some marketplaces). Under ~60 days is efficient for most industrials; 90+ days ties up working capital and often needs debt to fund growth. Track the TREND across quarters, not one number.', z(o.ccc, function (x) { return x < 30; }, function (x) { return x <= 90; })),
+        R('DSO — days sales outstanding', days(o.dso), 'Average days to collect from customers after a sale.', 'Rising DSO while revenue grows can mean looser credit terms or channel stuffing. Analysts flag DSO growing faster than sales.', z(o.dso, function (x) { return x < 45; }, function (x) { return x <= 75; })),
+        R('DIO — days inventory outstanding', days(o.dio), 'Average days inventory sits before it sells.', 'A DIO spike can precede write-downs (watch semis in a downcycle). Grocery ~30 days; semis 90–150 days is normal.', z(o.dio, function (x) { return x < 60; }, function (x) { return x <= 120; })),
+        R('DPO — days payables outstanding', days(o.dpo), 'Average days the company takes to pay its suppliers.', 'Higher DPO = using supplier credit (good for cash), but extreme or rising DPO can signal cash stress.', '')
+      ], f: 'DSO = AR / Revenue × 365\nDIO = Inventory / COGS × 365\nDPO = AP / COGS × 365\nCCC = DSO + DIO − DPO',
+        why: 'Institutions use CCC to see how much growth will cost in working capital. Two firms with equal profit can have very different cash needs.' };
+    } });
+
+  add({ id: 'margins', m: 'co', t: 'Margin Stack', k: 'GROSS · OPERATING · NET · FCF', ex: EXCO,
+    in: [['rev', 'Revenue', 10000, '$M'], ['cogs', 'COGS', 5800, '$M'], ['ebit', 'Operating income (EBIT)', 2000, '$M'], ['ni', 'Net income', 1460, '$M'], ['cfo', 'Cash from operations', 2100, '$M'], ['capex', 'Capex', 700, '$M']],
+    run: function (v) {
+      var gm = (v.rev - v.cogs) / v.rev, om = v.ebit / v.rev, nm = v.ni / v.rev, fm = (v.cfo - v.capex) / v.rev;
+      return { out: [
+        R('Gross margin', pct(gm), 'Cents of profit left from each $1 of sales after direct costs.', 'Signals pricing power. 60%+ = software/fabless-chip level (NVDA runs ~70%+); 40–60% strong; under 25% = commodity-like.', z(gm, function (x) { return x >= 0.5; }, function (x) { return x >= 0.25; })),
+        R('Operating margin', pct(om), 'Profit from the core business after R&D, sales and admin.', '25%+ is elite; 10–25% solid; under 10% thin. Watch for operating leverage: margin expanding faster than revenue.', z(om, function (x) { return x >= 0.25; }, function (x) { return x >= 0.10; })),
+        R('Net margin', pct(nm), 'Bottom-line profit per $1 of revenue after interest and tax.', 'Can be distorted by one-offs and tax; pros prefer operating and FCF margins for comparisons.', z(nm, function (x) { return x >= 0.2; }, function (x) { return x >= 0.07; })),
+        R('FCF margin', pct(fm), 'Real cash left per $1 of sales after reinvesting in capex.', 'Cash is harder to fake than earnings. 20%+ is excellent; negative means growth is funded by investors or debt.', z(fm, function (x) { return x >= 0.2; }, function (x) { return x >= 0.05; }))
+      ], f: 'Gross = (Revenue − COGS) / Revenue\nOperating = EBIT / Revenue\nNet = Net income / Revenue\nFCF margin = (CFO − Capex) / Revenue',
+        why: 'Analysts read margins top-to-bottom to see WHERE profit leaks: production (gross), overhead (operating), or financing/tax (net).' };
+    } });
+
+  add({ id: 'fcf', m: 'co', t: 'Free Cash Flow & Owner Earnings', k: 'FCF · BUFFETT OWNER EARNINGS', ex: EXCO,
+    in: [['cfo', 'Cash from operations', 2100, '$M'], ['capex', 'Total capex', 700, '$M'], ['ni', 'Net income', 1460, '$M'], ['da', 'Depreciation & amortization', 500, '$M'], ['mcx', 'Maintenance capex (estimate)', 450, '$M'], ['dwc', 'Increase in working capital', 60, '$M'], ['sbc', 'Stock-based comp', 150, '$M']],
+    run: function (v) {
+      var fcf = v.cfo - v.capex, oe = v.ni + v.da - v.mcx - v.dwc, conv = fcf / v.ni, fcfx = fcf - v.sbc;
+      return { out: [
+        R('Free cash flow', mm(fcf), 'Cash the business produced after all capex. Funds buybacks, dividends, debt paydown, M&A.', 'FCF consistently near or above net income = high-quality earnings.', fcf > 0 ? 'g' : 'b', fcf > 0 ? 'POSITIVE' : 'NEGATIVE'),
+        R('Owner earnings (Buffett)', mm(oe), 'Buffett\'s 1986 letter: what an owner could pull out each year while keeping the competitive position. Only MAINTENANCE capex counts, so growth spending isn\'t penalized.', 'Maintenance capex is an estimate (D&A is a common proxy). Value investors capitalize owner earnings, not GAAP EPS.', ''),
+        R('FCF conversion (FCF / NI)', pct(conv, 0), 'How much of reported profit shows up as cash.', '90%+ = earnings backed by cash. Persistently under 70% asks why: rising receivables, heavy capex, or aggressive accounting.', z(conv, function (x) { return x >= 0.9; }, function (x) { return x >= 0.7; })),
+        R('FCF minus stock comp', mm(fcfx), 'FCF if employee stock pay were paid in cash.', 'Many institutions subtract SBC because it dilutes owners. A big gap vs FCF = heavy dilution (common in tech).', '')
+      ], f: 'FCF = CFO − Capex\nOwner earnings = NI + D&A (+ other non-cash) − Maintenance capex − ΔWorking capital\nFCF conversion = FCF / NI',
+        why: 'Valuation rests on cash, not accounting profit. FCF and owner earnings feed the DCF and FCF yield.' };
+    } });
+
+  add({ id: 'roic', m: 'co', t: 'ROIC vs WACC', k: 'RETURN ON INVESTED CAPITAL', ex: EXCO,
+    in: [['ebit', 'EBIT', 2000, '$M'], ['tax', 'Tax rate', 21, '%'], ['debt', 'Total debt', 3000, '$M'], ['eq', 'Shareholders\' equity', 6000, '$M'], ['cash', 'Cash & investments', 1500, '$M'], ['wacc', 'WACC (cost of capital)', 9, '%']],
+    run: function (v) {
+      var o = V.roic(v.ebit, v.tax / 100, v.debt, v.eq, v.cash), sp = o.roic - v.wacc / 100;
+      return { out: [
+        R('ROIC', pct(o.roic), 'After-tax operating profit earned on every $1 of capital invested (debt + equity − cash).', 'THE compounding metric. 15%+ sustained = likely moat; 8–15% average; under WACC = growth destroys value.', z(o.roic, function (x) { return x >= 0.15; }, function (x) { return x >= 0.08; })),
+        R('ROIC − WACC spread', pct(sp), 'Value created per $1 of capital above what investors require.', 'Positive spread + reinvestment runway = compounding. Negative spread: every dollar reinvested lowers value.', z(sp, function (x) { return x > 0.05; }, function (x) { return x >= 0; })),
+        R('NOPAT', mm(o.nopat), 'Net operating profit after tax: EBIT taxed as if there were no debt.', 'Strips out capital structure so firms with different debt can be compared.', ''),
+        R('Invested capital', mm(o.ic), 'Capital tied up in operations.', 'Some analysts add capitalized leases or remove goodwill; be consistent across peers.', '')
+      ], f: 'NOPAT = EBIT × (1 − tax rate)\nInvested capital = Debt + Equity − Cash\nROIC = NOPAT / Invested capital\nSpread = ROIC − WACC',
+        why: 'McKinsey\'s "Valuation" frames value creation as growth × (ROIC − WACC). High ROIC plus reinvestment is how compounders grow intrinsic value.' };
+    } });
+
+  add({ id: 'dupont', m: 'co', t: 'ROE · DuPont · ROA', k: 'WHERE DOES ROE COME FROM?', ex: EXCO,
+    in: [['ni', 'Net income', 1460, '$M'], ['rev', 'Revenue', 10000, '$M'], ['ta', 'Total assets', 14000, '$M'], ['eq', 'Shareholders\' equity', 6000, '$M']],
+    run: function (v) {
+      var d = V.dupont(v.ni, v.rev, v.ta, v.eq);
+      return { out: [
+        R('ROE', pct(d.roe), 'Profit generated per $1 of shareholder equity.', '15%+ is strong, BUT check the DuPont split: ROE driven by leverage is riskier than ROE driven by margin.', z(d.roe, function (x) { return x >= 0.15; }, function (x) { return x >= 0.08; })),
+        R('Net margin', pct(d.netMargin), 'DuPont lever 1: profitability.', 'Margin-driven ROE = pricing power.', ''),
+        R('Asset turnover', num(d.assetTurnover) + 'x', 'DuPont lever 2: sales per $1 of assets.', 'Retailers like COST win on turnover; software and semis win on margin.', ''),
+        R('Equity multiplier', num(d.equityMultiplier) + 'x', 'DuPont lever 3: leverage (assets / equity).', 'Above ~3x means ROE is juiced by debt; buybacks can also shrink equity and inflate ROE.', z(d.equityMultiplier, function (x) { return x <= 2; }, function (x) { return x <= 3; }), d.equityMultiplier <= 2 ? 'LOW LEV' : d.equityMultiplier <= 3 ? 'MODERATE' : 'HIGH LEV'),
+        R('ROA', pct(d.roa), 'Profit per $1 of total assets, independent of financing.', '5%+ is good outside banks; banks ~1% is normal.', z(d.roa, function (x) { return x >= 0.08; }, function (x) { return x >= 0.03; }))
+      ], f: 'ROE = Net margin × Asset turnover × Equity multiplier\n    = (NI/Rev) × (Rev/Assets) × (Assets/Equity) = NI/Equity\nROA = NI / Total assets', why: 'DuPont analysis tells you whether a high ROE is quality (margins, turnover) or financial engineering (leverage).' };
+    } });
+
+  add({ id: 'ev', m: 'co', t: 'Enterprise Value', k: 'EV · EV/EBITDA · EV/EBIT', ex: EXCO,
+    in: [['px', 'Share price', 60, '$'], ['sh', 'Diluted shares', 500, 'M'], ['debt', 'Total debt', 3000, '$M'], ['cash', 'Cash & investments', 1500, '$M'], ['pref', 'Preferred stock', 0, '$M'], ['mi', 'Minority interest', 0, '$M'], ['ebitda', 'EBITDA', 2500, '$M'], ['ebit', 'EBIT', 2000, '$M']],
+    run: function (v) {
+      var mc = v.px * v.sh, ev = V.ev(mc, v.debt, v.cash, v.pref, v.mi), m1 = ev / v.ebitda, m2 = ev / v.ebit, ey = v.ebit / ev;
+      return { out: [
+        R('Enterprise value', mm(ev), 'Takeover price of the whole business: equity + debt − cash.', 'Use EV, not market cap, when comparing firms with different debt loads.', ''),
+        R('Market cap', mm(mc), 'Price × diluted shares.', '', ''),
+        R('EV / EBITDA', xx(m1), 'Years of operating cash profit (before capex) to pay the takeover price.', 'Rough guide: under 8x cheap/mature or cyclical; 8–15x market-like; 20x+ prices in high growth. Ignores capex, so compare within an industry.', z(m1, function (x) { return x < 10; }, function (x) { return x <= 18; }), m1 < 10 ? 'LOW MULT' : m1 <= 18 ? 'MID MULT' : 'HIGH MULT'),
+        R('EV / EBIT', xx(m2), 'Like EV/EBITDA but charges depreciation, so capex-heavy firms aren\'t flattered.', 'Preferred by many value funds.', ''),
+        R('Earnings yield (EBIT / EV)', pct(ey), 'Greenblatt "Magic Formula" yield: pre-tax operating return on the full price.', 'Compare with the 10-yr Treasury yield: below Treasuries means the price relies on growth.', '')
+      ], f: 'Market cap = Price × Diluted shares\nEV = Market cap + Debt + Preferred + Minority − Cash\nEV/EBITDA, EV/EBIT, Earnings yield = EBIT / EV', why: 'Private equity, M&A bankers and sell-side analysts price deals on EV multiples because they are capital-structure neutral.' };
+    } });
+
+/* ---- app_2_company_b.js ---- */
+  /* ===== COMPANY (part B) ===== */
+  add({ id: 'mult', m: 'co', t: 'Valuation Multiples', k: 'P/E · FWD P/E · PEG · FCF YIELD · P/S · P/B', ex: EXCO,
+    in: [['px', 'Share price', 60, '$'], ['eps', 'EPS (trailing 12m)', 2.92, '$'], ['feps', 'EPS (next 12m est.)', 3.3, '$'], ['g', 'EPS growth est. (annual)', 12, '%'], ['fcf', 'Free cash flow', 1400, '$M'], ['sh', 'Diluted shares', 500, 'M'], ['rev', 'Revenue', 10000, '$M'], ['bv', 'Book equity', 6000, '$M']],
+    run: function (v) {
+      var mc = v.px * v.sh, pe = v.px / v.eps, fpe = v.px / v.feps, peg = pe / v.g, fy = v.fcf / mc, ey = v.eps / v.px, ps = mc / v.rev, pb = mc / v.bv;
+      return { out: [
+        R('P/E (trailing)', xx(pe), 'Dollars paid per $1 of last year\'s earnings.', 'S&P 500 long-run average ~16x; recent years ~20–25x. High P/E = market expects growth; low P/E = low expectations or trouble.', ''),
+        R('Forward P/E', xx(fpe), 'Price vs next 12 months\' analyst EPS estimate.', 'Only as good as the estimate; compare with trailing to see implied growth.', ''),
+        R('PEG ratio', num(peg), 'P/E divided by growth rate (in %). Adjusts the multiple for growth.', 'Peter Lynch rule of thumb: ~1.0 = priced in line with growth, under 1 = low vs growth, 2+ = high vs growth. Growth estimates are uncertain.', z(peg, function (x) { return x > 0 && x <= 1; }, function (x) { return x > 0 && x <= 2; }), peg > 0 && peg <= 1 ? 'LOW PEG' : peg > 0 && peg <= 2 ? 'MID PEG' : 'HIGH PEG'),
+        R('FCF yield', pct(fy, 2), 'Free cash flow as a % of market cap: the cash "coupon" of owning the whole company.', 'Above 5% generous; 2–5% market-like; under 2% means the price leans on future growth.', z(fy, function (x) { return x >= 0.05; }, function (x) { return x >= 0.02; }), fy >= 0.05 ? 'HIGH YIELD' : fy >= 0.02 ? 'MID YIELD' : 'LOW YIELD'),
+        R('Earnings yield (E/P)', pct(ey, 2), 'Inverse of P/E. Lets you compare stocks with bond yields.', 'The "Fed model" compares this to the 10-yr Treasury yield.', ''),
+        R('P/S (price / sales)', xx(ps), 'Market cap per $1 of revenue.', 'Useful for unprofitable growers. Under 2x typical for low-margin firms; 10x+ needs very high future margins.', ''),
+        R('P/B (price / book)', xx(pb), 'Market cap vs accounting net worth.', 'Most useful for banks and insurers (~1–1.5x). Asset-light tech often trades far above book; that alone isn\'t a red flag.', '')
+      ], f: 'P/E = Price / EPS    Fwd P/E = Price / Fwd EPS\nPEG = P/E ÷ EPS growth (%)\nFCF yield = FCF / Market cap\nEarnings yield = EPS / Price\nP/S = Mkt cap / Revenue    P/B = Mkt cap / Book equity', why: 'Multiples are shorthand for what the market expects. Institutions compare them to the company\'s own history, its peers, and bond yields, never in isolation.' };
+    } });
+
+  add({ id: 'lev', m: 'co', t: 'Leverage & Liquidity', k: 'NET DEBT/EBITDA · COVERAGE · CURRENT · QUICK', ex: EXCO,
+    in: [['debt', 'Total debt', 3000, '$M'], ['cash', 'Cash & investments', 1500, '$M'], ['ebitda', 'EBITDA', 2500, '$M'], ['ebit', 'EBIT', 2000, '$M'], ['int', 'Interest expense', 150, '$M'], ['ca', 'Current assets', 4500, '$M'], ['cl', 'Current liabilities', 2500, '$M'], ['inv', 'Inventory', 900, '$M']],
+    run: function (v) {
+      var nd = (v.debt - v.cash) / v.ebitda, ic = v.ebit / v.int, cr = v.ca / v.cl, qr = (v.ca - v.inv) / v.cl;
+      return { out: [
+        R('Net debt / EBITDA', xx(nd), 'Years of EBITDA to repay debt net of cash. Negative = net cash.', 'Under 1x conservative; 1–3x typical investment grade; 4x+ is leveraged-buyout territory where rating agencies get nervous.', z(nd, function (x) { return x < 1; }, function (x) { return x <= 3; })),
+        R('Interest coverage (EBIT / interest)', xx(ic), 'How many times operating profit covers interest.', 'Above 8x very safe; 3–8x okay; under 2x = a recession could threaten payments.', z(ic, function (x) { return x >= 8; }, function (x) { return x >= 3; })),
+        R('Current ratio', num(cr), 'Short-term assets per $1 of bills due within a year.', '1.5–3 healthy; under 1 can be fine for cash-rich retailers with negative CCC, risky elsewhere.', z(cr, function (x) { return x >= 1.5; }, function (x) { return x >= 1; })),
+        R('Quick ratio', num(qr), 'Like the current ratio but excludes inventory (hard to sell fast).', '1.0+ means bills can be paid without selling inventory.', z(qr, function (x) { return x >= 1; }, function (x) { return x >= 0.7; }))
+      ], f: 'Net debt/EBITDA = (Debt − Cash) / EBITDA\nInterest coverage = EBIT / Interest\nCurrent = Current assets / Current liabilities\nQuick = (Current assets − Inventory) / Current liabilities', why: 'Credit analysts and bond desks start here. Leverage turns a bad year into a bankruptcy; liquidity tells you how long a company can survive a shock.' };
+    } });
+
+  add({ id: 'altman', m: 'co', t: 'Altman Z-Score', k: 'BANKRUPTCY-RISK MODEL (1968)', ex: EXCO,
+    in: [['wc', 'Working capital (CA − CL)', 2000, '$M'], ['re', 'Retained earnings', 5000, '$M'], ['ebit', 'EBIT', 2000, '$M'], ['mve', 'Market value of equity', 30000, '$M'], ['sales', 'Sales', 10000, '$M'], ['ta', 'Total assets', 14000, '$M'], ['tl', 'Total liabilities', 8000, '$M']],
+    run: function (v) {
+      var o = V.altmanZ(v.wc, v.re, v.ebit, v.mve, v.sales, v.ta, v.tl);
+      return { out: [
+        R('Z-score', num(o.z), 'Weighted blend of liquidity, accumulated profits, profitability, market cushion and asset efficiency.', 'Above 2.99 = "safe" zone; 1.81–2.99 = grey zone; under 1.81 = distress zone. Built for public manufacturers; less reliable for banks, software or asset-light firms.', z(o.z, function (x) { return x > 2.99; }, function (x) { return x >= 1.81; }), o.z > 2.99 ? 'SAFE ZONE' : o.z >= 1.81 ? 'GREY ZONE' : 'DISTRESS'),
+        R('Components A · B · C · D · E', num(o.A, 3) + ' · ' + num(o.B, 3) + ' · ' + num(o.C, 3) + ' · ' + num(o.D, 2) + ' · ' + num(o.E, 2), 'A=WC/TA, B=RE/TA, C=EBIT/TA, D=MVE/TL, E=Sales/TA.', 'C (profitability) carries the biggest weight (3.3).', '')
+      ], f: 'Z = 1.2A + 1.4B + 3.3C + 0.6D + 1.0E\nA = Working capital / Total assets\nB = Retained earnings / Total assets\nC = EBIT / Total assets\nD = Market value of equity / Total liabilities\nE = Sales / Total assets', why: 'Edward Altman\'s model flagged bankruptcies about 2 years ahead in his original sample. Credit desks still use it as a quick screen.' };
+    } });
+
+  var PIO = [['p1', 'Net income positive', 'Profitability'], ['p2', 'Operating cash flow positive', 'Profitability'], ['p3', 'ROA higher than last year', 'Profitability'], ['p4', 'Operating cash flow > net income', 'Earnings quality (accruals)'], ['p5', 'Long-term debt ratio lower than last year', 'Leverage'], ['p6', 'Current ratio higher than last year', 'Liquidity'], ['p7', 'No new shares issued in the last year', 'Dilution'], ['p8', 'Gross margin higher than last year', 'Efficiency'], ['p9', 'Asset turnover higher than last year', 'Efficiency']];
+  add({ id: 'pio', m: 'co', t: 'Piotroski F-Score', k: '9-POINT FINANCIAL STRENGTH CHECKLIST', ex: 'EXAMPLE: checks preset for "Example Co.". Tick each test using this year vs last year.',
+    in: PIO.map(function (p, i) { return [p[0], p[1], i !== 4 && i !== 8, p[2], 'chk']; }),
+    run: function (v) {
+      var s = 0; PIO.forEach(function (p) { if (v[p[0]]) s++; });
+      return { out: [R('F-Score', s + ' / 9', 'One point per test passed: profitability (4), leverage/liquidity/dilution (3), efficiency (2).', '8–9 = strong and improving fundamentals; 3–7 = mixed; 0–2 = weak. Piotroski (2000) found it separated winners from losers among cheap, high book-to-market stocks.', s >= 8 ? 'g' : s >= 3 ? 'a' : 'b')],
+        f: 'F = Σ of 9 binary tests (1 = pass)\nProfit: NI>0, CFO>0, ΔROA>0, CFO>NI\nBalance sheet: ΔLeverage<0, ΔCurrent ratio>0, no new shares\nEfficiency: ΔGross margin>0, ΔAsset turnover>0', why: 'A fast, accounting-only screen for whether fundamentals are getting better or worse year over year.' };
+    } });
+
+  add({ id: 'growth', m: 'co', t: 'Growth & Efficiency', k: 'REVENUE CAGR · CAPEX INTENSITY · RULE OF 40', ex: EXCO,
+    in: [['r0', 'Revenue N years ago', 6000, '$M'], ['r1', 'Revenue now', 10000, '$M'], ['n', 'Years between', 5, 'yrs'], ['yoy', 'Revenue growth (last year)', 14, '%'], ['fcfm', 'FCF margin', 14, '%'], ['capex', 'Capex', 700, '$M'], ['rev', 'Revenue (for capex ratio)', 10000, '$M']],
+    run: function (v) {
+      var cg = V.cagr(v.r0, v.r1, v.n), r40 = v.yoy + v.fcfm, ci = v.capex / v.rev;
+      return { out: [
+        R('Revenue CAGR', pct(cg), 'Smoothed yearly growth rate over the period.', '10%+ sustained is strong for a large company; 20%+ is hyper-growth. Check that growth isn\'t bought with acquisitions.', z(cg, function (x) { return x >= 0.10; }, function (x) { return x >= 0.04; })),
+        R('Rule of 40', num(r40, 0), 'Growth % + FCF margin %. Balances growth against profitability.', 'Used by SaaS investors: 40+ = healthy trade-off; under 40 = growth or profit needs to improve. Some use EBITDA margin instead of FCF margin.', z(r40, function (x) { return x >= 40; }, function (x) { return x >= 25; })),
+        R('Capex intensity', pct(ci), 'Capex as a % of revenue: how capital-hungry the business is.', 'Under 5% asset-light (software, V); 5–15% moderate; 15%+ heavy (foundries, telecom, utilities). Hyperscaler AI capex has pushed theirs much higher.', z(ci, function (x) { return x < 0.05; }, function (x) { return x <= 0.15; }), ci < 0.05 ? 'LIGHT' : ci <= 0.15 ? 'MODERATE' : 'HEAVY')
+      ], f: 'CAGR = (End / Begin)^(1/years) − 1\nRule of 40 = Revenue growth % + FCF margin %\nCapex intensity = Capex / Revenue', why: 'Growth is only valuable if it doesn\'t eat all the cash. These three show the growth vs capital trade-off.' };
+    } });
+
+  add({ id: 'dilution', m: 'co', t: 'Dilution & Shareholder Yield', k: 'SHARE COUNT · BUYBACK YIELD', ex: EXCO,
+    in: [['s0', 'Diluted shares 1 yr ago', 510, 'M'], ['s1', 'Diluted shares now', 500, 'M'], ['bb', 'Buybacks (last 12m)', 900, '$M'], ['div', 'Dividends (last 12m)', 300, '$M'], ['mc', 'Market cap', 30000, '$M']],
+    run: function (v) {
+      var ch = (v.s1 - v.s0) / v.s0, by = v.bb / v.mc, dy = v.div / v.mc;
+      return { out: [
+        R('Share count change', pct(ch, 2), 'Positive = dilution (your slice shrinks). Negative = net buybacks (your slice grows).', 'Net dilution over ~2%/yr is a cost to owners (common with heavy stock comp). A steady 2–4% net reduction compounds per-share value.', z(ch, function (x) { return x <= -0.01; }, function (x) { return x <= 0.02; }), ch < 0 ? 'SHRINKING' : ch <= 0.02 ? 'MILD DILUTION' : 'DILUTING'),
+        R('Buyback yield', pct(by, 2), 'Gross buybacks as a % of market cap.', 'Check against share count: buybacks that don\'t reduce shares are just offsetting stock comp.', ''),
+        R('Dividend yield', pct(dy, 2), 'Dividends as a % of market cap.', '', ''),
+        R('Shareholder yield', pct(by + dy, 2), 'Total cash returned to owners per year.', 'Popularized by Meb Faber: compare with FCF yield to see whether returns are funded by cash or debt.', '')
+      ], f: 'Share change = (Shares now − Shares prior) / Shares prior\nBuyback yield = Buybacks / Market cap\nShareholder yield = (Buybacks + Dividends) / Market cap', why: 'Per-share value is what owners get. A company can grow profit 10% while shareholders get 7% if it dilutes 3%.' };
+    } });
+
+/* ---- app_2_company_c.js ---- */
+  /* ===== COMPANY (part C: valuation) ===== */
+  add({ id: 'dcf', m: 'co', t: 'DCF — Two-Stage + Terminal', k: 'INTRINSIC VALUE · SENSITIVITY', ex: EXCO,
+    in: [['fcf', 'Free cash flow (last 12m)', 1400, '$M'], ['g1', 'Stage 1 growth', 12, '%'], ['n1', 'Stage 1 years', 5, 'yrs'], ['g2', 'Stage 2 growth', 7, '%'], ['n2', 'Stage 2 years', 5, 'yrs'], ['w', 'Discount rate (WACC)', 9, '%'], ['gt', 'Terminal growth', 2.5, '%'], ['nd', 'Net debt (debt − cash)', 1500, '$M'], ['sh', 'Diluted shares', 500, 'M'], ['px', 'Current share price', 60, '$']],
+    run: function (v) {
+      var p = { fcf0: v.fcf, g1: v.g1 / 100, n1: Math.round(v.n1), g2: v.g2 / 100, n2: Math.round(v.n2), wacc: v.w / 100, gT: v.gt / 100, netDebt: v.nd, shares: v.sh };
+      var o = V.dcf(p); if (o.error) return { err: o.error };
+      var mos = (o.perShare - v.px) / o.perShare, cards = '';
+      [-1, 0, 1].forEach(function (dw) {
+        cards += '<div class="mc"><h4>WACC ' + (v.w + dw).toFixed(1) + '%</h4>';
+        [-0.5, 0, 0.5].forEach(function (dg) {
+          var q = V.dcf(Object.assign({}, p, { wacc: (v.w + dw) / 100, gT: (v.gt + dg) / 100 }));
+          cards += '<div class="mrow' + (dw === 0 && dg === 0 ? ' hl' : '') + '"><span>Terminal g ' + (v.gt + dg).toFixed(1) + '%</span><span>' + (q.error ? 'n/a' : money2(q.perShare)) + '</span></div>';
+        });
+        cards += '</div>';
+      });
+      return { out: [
+        R('Intrinsic value / share', money2(o.perShare), 'Present value of all projected future free cash flow, minus net debt, per share.', 'A DCF is a range, not a point: small changes in WACC or terminal growth move it a lot (see the grid below).', ''),
+        R('Price vs model value', pct(mos), 'Positive = price below this model\'s value; negative = price above it.', 'Only as good as your assumptions. Info only, not a buy/sell/hold signal.', ''),
+        R('Enterprise value', mm(o.ev), 'PV of stage cash flows + PV of terminal value.', '', ''),
+        R('Terminal value share of EV', pct(o.tvShare, 0), 'How much of the value comes from beyond year ' + o.years + '.', 'Over ~75% means the answer rests on far-future assumptions; be skeptical.', z(o.tvShare, function (x) { return x < 0.6; }, function (x) { return x <= 0.75; }), o.tvShare < 0.6 ? 'GROUNDED' : o.tvShare <= 0.75 ? 'TYPICAL' : 'TV-HEAVY'),
+        R('PV of stage cash flows', mm(o.pvStages), 'Years 1–' + o.years + ' discounted.', '', '')
+      ], extra: '<div class="rl" style="margin-top:12px">Sensitivity: value / share</div><div class="mini">' + cards + '</div>',
+        f: 'FCFₜ = FCF₀ × (1+g₁)ᵗ in stage 1, then × (1+g₂) per year\nPV = Σ FCFₜ / (1+WACC)ᵗ\nTV = FCF_N × (1+g∞) / (WACC − g∞)   (Gordon growth)\nEquity = PV + TV/(1+WACC)ᴺ − Net debt\nValue/share = Equity / Shares', why: 'Every serious valuation (banks, PE, Damodaran) reduces to cash flows × time × risk. The sensitivity grid is how institutions show the honest range.' };
+    } });
+
+  add({ id: 'rdcf', m: 'co', t: 'Reverse DCF', k: 'WHAT GROWTH IS THE PRICE IMPLYING?', ex: EXCO,
+    in: [['px', 'Current share price', 60, '$'], ['fcf', 'Free cash flow (last 12m)', 1400, '$M'], ['n1', 'Stage 1 years', 5, 'yrs'], ['g2', 'Stage 2 growth', 7, '%'], ['n2', 'Stage 2 years', 5, 'yrs'], ['w', 'Discount rate (WACC)', 9, '%'], ['gt', 'Terminal growth', 2.5, '%'], ['nd', 'Net debt', 1500, '$M'], ['sh', 'Diluted shares', 500, 'M'], ['hist', 'Historical FCF growth (to compare)', 10, '%']],
+    run: function (v) {
+      var p = { fcf0: v.fcf, n1: Math.round(v.n1), g2: v.g2 / 100, n2: Math.round(v.n2), wacc: v.w / 100, gT: v.gt / 100, netDebt: v.nd, shares: v.sh };
+      if (p.wacc <= p.gT) return { err: 'WACC must be above terminal growth' };
+      var g = V.reverseDcf(p, v.px), gap = g - v.hist / 100;
+      return { out: [
+        R('Implied stage-1 FCF growth', fin(g) ? pct(g) : 'out of range', 'The yearly growth the CURRENT PRICE needs for the next ' + p.n1 + ' years, holding your other assumptions.', 'Mauboussin\'s "Expectations Investing" method: instead of guessing value, ask what the market already assumes and whether that is plausible.', ''),
+        R('Implied vs historical', fin(gap) ? (gap >= 0 ? '+' : '') + (gap * 100).toFixed(1) + ' pts' : '—', 'How much faster (or slower) than its track record the price assumes.', 'Far above history = high expectations baked in; below history = low expectations. Info only.', fin(gap) ? (gap <= 0 ? 'g' : gap <= 0.05 ? 'a' : 'b') : '', fin(gap) ? (gap <= 0 ? 'LOW BAR' : gap <= 0.05 ? 'NEAR HISTORY' : 'HIGH BAR') : '')
+      ], f: 'Solve g₁ such that DCF(g₁, g₂, WACC, g∞) / Shares = Price\n(numerical root-finding: Newton + bisection)', why: 'Hedge funds use reverse DCFs to avoid anchoring on their own forecasts. The question becomes "is the market\'s assumption too high or too low?"' };
+    } });
+
+  add({ id: 'mos', m: 'co', t: 'Margin of Safety (Graham)', k: 'MOS · GRAHAM NUMBER', ex: EXCO,
+    in: [['iv', 'Your intrinsic value estimate / share', 72, '$'], ['px', 'Share price', 60, '$'], ['eps', 'EPS (trailing)', 2.92, '$'], ['bvps', 'Book value / share', 12, '$']],
+    run: function (v) {
+      var m = (v.iv - v.px) / v.iv, gn = V.grahamNumber(v.eps, v.bvps);
+      return { out: [
+        R('Margin of safety', pct(m), 'Cushion between your value estimate and the price. Protects against your own estimate being wrong.', 'Graham\'s framework targeted roughly a one-third cushion; Buffett and Klarman stress it compensates for uncertainty. Negative = price above your estimate. Info only.', z(m, function (x) { return x >= 0.33; }, function (x) { return x >= 0.1; }), m >= 0.33 ? 'WIDE' : m >= 0.1 ? 'THIN' : 'NONE'),
+        R('Graham number', money2(gn), 'Highest price Graham\'s defensive-investor test allowed: P/E × P/B ≤ 22.5.', 'Penalizes asset-light compounders heavily; treat it as a deep-value yardstick, not a fair value.', '')
+      ], f: 'MoS = (Intrinsic value − Price) / Intrinsic value\nGraham number = √(22.5 × EPS × Book value per share)', why: 'From "The Intelligent Investor" (ch. 20). Institutions frame it as downside protection when models are wrong.' };
+    } });
+
+/* ---- app_3_options.js ---- */
+  /* ===== OPTIONS (education only) ===== */
+  var EXOP = 'EXAMPLE: hypothetical $100 stock. Education only.';
+  add({ id: 'bs', m: 'op', t: 'Black-Scholes Price + Greeks', k: 'PRICE · Δ Γ Θ VEGA ρ · PROB ITM', ex: EXOP,
+    in: [['type', 'Type', 'call', '', 'sel', [['call', 'Call'], ['put', 'Put']]], ['S', 'Stock price', 100, '$'], ['K', 'Strike', 105, '$'], ['d', 'Days to expiry', 30, 'd'], ['iv', 'Implied vol (IV)', 30, '%'], ['r', 'Risk-free rate', 4.3, '%'], ['q', 'Dividend yield', 0, '%']],
+    run: function (v) {
+      var T = v.d / 365, o = V.bs(v.S, v.K, v.r / 100, v.iv / 100, T, v.q / 100, v.type);
+      return { out: [
+        R('Theoretical price', money2(o.price) + ' (' + money(o.price * 100) + '/contract)', 'Fair value under Black-Scholes assumptions. One contract = 100 shares.', 'Market makers quote around model value adjusted for skew and supply/demand. Compare with the real bid/ask.', ''),
+        R('Delta', num(o.delta, 3), 'Option $ change per $1 move in the stock.', '0.50 ≈ at-the-money. Traders read |delta| as a rough chance of finishing ITM (N(d2) below is the model\'s actual number).', ''),
+        R('Gamma', num(o.gamma, 4), 'How fast delta changes per $1 move.', 'Highest at-the-money near expiry. That\'s why 0DTE options swing violently.', ''),
+        R('Theta (per day)', money2(o.thetaDay) + ' (' + money2(o.thetaDay * 100) + '/contract)', 'Value lost per calendar day from time decay, all else equal.', 'Buyers pay theta; sellers collect it. Decay speeds up in the final ~30 days.', ''),
+        R('Vega (per 1 vol pt)', money2(o.vega), 'Price change if IV moves 1 percentage point.', 'Buying before earnings means paying for high IV; IV usually collapses after ("IV crush").', ''),
+        R('Rho (per 1% rate)', money2(o.rho), 'Price change if interest rates move 1 percentage point.', 'Small for short-dated options; matters for LEAPS.', ''),
+        R('Prob. finishing ITM — N(d2)', pct(o.probITM), 'Risk-neutral probability the option expires in the money.', 'Not a real-world forecast (uses the risk-free drift). ITM ≠ profitable: you also need to cover the premium.', ''),
+        R('d1 · d2', num(o.d1, 4) + ' · ' + num(o.d2, 4), 'Inputs to the normal distribution N(·).', '', '')
+      ], f: 'd1 = [ln(S/K) + (r − q + σ²/2)T] / (σ√T)    d2 = d1 − σ√T\nCall = S·e^(−qT)·N(d1) − K·e^(−rT)·N(d2)\nPut  = K·e^(−rT)·N(−d2) − S·e^(−qT)·N(−d1)\nΔcall = e^(−qT)N(d1)   Γ = e^(−qT)n(d1)/(Sσ√T)\nVega = S·e^(−qT)·n(d1)·√T   Θ/day = Θ/365\nT = days/365', why: 'Black-Scholes (1973, Nobel 1997) is the language of options desks: every quote, risk report and IV number comes from it.' };
+    } });
+
+  function kfmt(y) { if (Math.round(y) === 0) return '0'; var a = Math.abs(y); return (y < 0 ? '\u2212' : y > 0 ? '+' : '') + (a >= 1000 ? (a / 1000).toFixed(1) + 'k' : a.toFixed(0)); }
+  function payoffSVG(kind, p, o, mult, T, sg, rf, n) {
+    var W = 340, H = 200, x0 = 40, x1 = W - 10, y0 = 12, y1 = H - 22, N = 90, i;
+    var L = V.stratLegs(kind, p), ks = L.legs.map(function (g) { return g.k; }).concat([p.S0]);
+    if (fin(o.be)) ks.push(o.be);
+    var lo = Math.max(0.01, Math.min.apply(null, ks) * 0.9), hi = Math.max.apply(null, ks) * 1.1;
+    var showT = T > 0 && sg > 0, xs = [], ex = [], td = [], ymin = 0, ymax = 0;
+    for (i = 0; i <= N; i++) {
+      var x = lo + (hi - lo) * i / N; xs.push(x);
+      var e = V.stratPL(kind, p, x, 0, rf, sg, 0) * mult; ex.push(e);
+      var t = showT ? V.stratPL(kind, p, x, T, rf, sg, 0) * mult : e; td.push(t);
+      if (!fin(e) || !fin(t)) return '';
+      ymin = Math.min(ymin, e, t); ymax = Math.max(ymax, e, t);
+    }
+    var realMax = ymax, realMin = ymin, padY = (ymax - ymin) * 0.08 || 1; ymin -= padY; ymax += padY;
+    function sx(v) { return x0 + (v - lo) / (hi - lo) * (x1 - x0); }
+    function sy(v) { return y1 - (v - ymin) / (ymax - ymin) * (y1 - y0); }
+    function f1(v) { return v.toFixed(1); }
+    function xl(v) { return v < 20 ? v.toFixed(2) : v.toFixed(0); }
+    var zy = sy(0), pe = [], pt = [];
+    for (i = 0; i <= N; i++) { pe.push(f1(sx(xs[i])) + ',' + f1(sy(ex[i]))); pt.push(f1(sx(xs[i])) + ',' + f1(sy(td[i]))); }
+    var area = f1(sx(lo)) + ',' + f1(zy) + ' ' + pe.join(' ') + ' ' + f1(sx(hi)) + ',' + f1(zy);
+    var tx = 'style="fill:var(--dim);font-family:var(--mono);font-size:10px"';
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Profit and loss versus stock price" style="display:block">'
+      + '<defs><clipPath id="pc-up"><rect x="0" y="0" width="' + W + '" height="' + f1(zy) + '"/></clipPath><clipPath id="pc-dn"><rect x="0" y="' + f1(zy) + '" width="' + W + '" height="' + f1(Math.max(0, H - zy)) + '"/></clipPath></defs>'
+      + '<polygon points="' + area + '" clip-path="url(#pc-up)" style="fill:rgba(0,255,102,.16)"/>'
+      + '<polygon points="' + area + '" clip-path="url(#pc-dn)" style="fill:rgba(255,59,92,.16)"/>'
+      + '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + f1(zy) + '" y2="' + f1(zy) + '" style="stroke:var(--dim);stroke-width:1;stroke-dasharray:3 3"/>'
+      + '<line x1="' + f1(sx(p.S0)) + '" x2="' + f1(sx(p.S0)) + '" y1="' + y0 + '" y2="' + y1 + '" style="stroke:var(--dim);stroke-width:1;stroke-dasharray:1 4"/>'
+      + (showT ? '<polyline points="' + pt.join(' ') + '" style="fill:none;stroke:var(--cyan);stroke-width:1.6"/>' : '')
+      + '<polyline points="' + pe.join(' ') + '" style="fill:none;stroke:var(--amber2);stroke-width:2"/>'
+      + (fin(o.be) && o.be >= lo && o.be <= hi ? '<circle cx="' + f1(sx(o.be)) + '" cy="' + f1(zy) + '" r="3.5" style="fill:var(--green)"/>' : '')
+      + '<text x="2" y="' + f1(sy(realMax) + 3) + '" ' + tx + '>' + kfmt(realMax) + '</text>'
+      + '<text x="2" y="' + f1(sy(realMin) + 3) + '" ' + tx + '>' + kfmt(realMin) + '</text>'
+      + (Math.abs(zy - sy(realMax)) > 12 && Math.abs(zy - sy(realMin)) > 12 ? '<text x="2" y="' + f1(zy + 3) + '" ' + tx + '>0</text>' : '')
+      + '<text x="' + x0 + '" y="' + (H - 6) + '" ' + tx + '>' + xl(lo) + '</text>'
+      + '<text x="' + f1(sx(p.S0)) + '" y="' + (H - 6) + '" text-anchor="middle" ' + tx + '>' + xl(p.S0) + '</text>'
+      + '<text x="' + x1 + '" y="' + (H - 6) + '" text-anchor="end" ' + tx + '>' + xl(hi) + '</text>'
+      + '</svg>';
+    return '<div class="rl" style="margin-top:12px">Payoff chart \u00b7 ' + n + ' contract' + (n === 1 ? '' : 's') + ' ($ P/L)</div>'
+      + '<div class="mc" style="margin-top:6px;padding:6px 4px">' + svg + '</div>'
+      + '<div class="ri" style="margin-top:6px"><span style="color:var(--amber2)">\u2501 AT EXPIRY</span> &nbsp; '
+      + (showT ? '<span style="color:var(--cyan)">\u2501 TODAY (MODEL, IV ' + (sg * 100).toFixed(0) + '%)</span> &nbsp; ' : '')
+      + '\u2506 SPOT &nbsp; <span style="color:var(--green)">\u25cf</span> BREAKEVEN</div>';
+  }
+  var STRATS = [['longCall', 'Long call'], ['longPut', 'Long put'], ['coveredCall', 'Covered call'], ['csp', 'Cash-secured put'], ['bullCall', 'Bull call spread (debit)'], ['bearPut', 'Bear put spread (debit)'], ['bullPut', 'Bull put spread (credit)'], ['bearCall', 'Bear call spread (credit)']];
+  add({ id: 'strat', m: 'op', t: 'Strategy Payoff', k: 'BREAKEVEN · MAX PROFIT · MAX LOSS', ex: EXOP + ' Single-leg strategies use K; spreads use K1 (lower) and K2 (upper). Premium = paid (debit) or received (credit) per share.',
+    in: [['kind', 'Strategy', 'bullCall', '', 'sel', STRATS], ['S0', 'Stock price / cost basis', 100, '$'], ['K', 'Strike K (single-leg)', 105, '$'], ['K1', 'Lower strike K1 (spreads)', 100, '$'], ['K2', 'Upper strike K2 (spreads)', 110, '$'], ['prem', 'Net premium per share', 3.8, '$'], ['n', 'Contracts', 1, ''], ['bud', 'Max-loss budget', 400, '$'], ['iv', 'Implied vol (chart & probability)', 30, '%'], ['d', 'Days to expiry', 30, 'd'], ['r', 'Risk-free rate', 4.3, '%']],
+    run: function (v) {
+      var spread = /^(bull|bear)/.test(v.kind);
+      if (spread && !(v.K2 > v.K1)) return { err: 'K2 must be above K1' };
+      var p = { K: v.K, K1: v.K1, K2: v.K2, S0: v.S0, prem: v.prem }, o = V.strategy(v.kind, p), mult = 100 * v.n;
+      var rr = o.maxProfit === Infinity ? Infinity : o.maxProfit / o.maxLoss, credit = ['coveredCall', 'csp', 'bullPut', 'bearCall'].indexOf(v.kind) >= 0;
+      var pts = [0.8, 0.9, 1, 1.1, 1.2].map(function (f) { return Math.round(v.S0 * f * 100) / 100; });
+      if (fin(o.be)) pts.push(Math.round(o.be * 100) / 100);
+      pts.sort(function (a, b) { return a - b; });
+      var rows = pts.map(function (s) { var pl = V.payoffAt(v.kind, p, s) * mult; return '<div class="mrow' + (Math.abs(s - o.be) < 0.006 ? ' hl' : '') + '"><span>Stock @ ' + money2(s) + '</span><span>' + (pl >= 0 ? '+' : '') + money(pl) + '</span></div>'; }).join('');
+      var ml = o.maxLoss * mult;
+      var perC = o.maxLoss * 100, fit = perC > 0 ? Math.floor(v.bud / perC + 1e-9) : Infinity;
+      var fitTxt = ' ' + (v.bud > 0 ? (ml <= v.bud ? 'Inside budget with ' + money(v.bud - ml) + ' to spare. ' : 'Over budget by ' + money(ml - v.bud) + '. ') : '')
+        + (fit >= 1 ? 'Largest size that fits: ' + fit + ' contract' + (fit === 1 ? '' : 's') + '.' : 'Even one contract (' + money(perC) + ' at risk) is over budget.');
+      var haveM = v.d > 0 && v.iv > 0, Ty = v.d / 365, sgy = v.iv / 100, rfy = v.r / 100;
+      var pop = haveM ? V.probProfit(v.kind, p, v.S0, sgy, Ty, rfy, 0) : NaN;
+      var chart = payoffSVG(v.kind, p, o, mult, haveM ? Ty : 0, sgy, rfy, v.n);
+      var out = [
+        R('Breakeven at expiry', money2(o.be), 'Stock price where the position neither makes nor loses money at expiration.', 'Long-premium trades need the stock to move PAST breakeven, not just past the strike.', ''),
+        R('Max profit', o.maxProfit === Infinity ? 'Unlimited' : money(o.maxProfit * mult), credit ? 'Premium/credit kept if it works out.' : 'Best case at expiry.', '', ''),
+        R('Max loss', money(ml), 'Worst case at expiry, compared with the max-loss budget you set above.' + fitTxt, 'Defined-risk structures (spreads) cap this; covered calls and cash-secured puts can lose most of the stock or strike value.', ml <= v.bud ? 'g' : 'b', ml <= v.bud ? '≤ BUDGET' : '> BUDGET'),
+        R('Reward : risk', rr === Infinity ? '∞' : num(rr) + ' : 1', 'Max profit per $1 of max loss.', 'High reward:risk usually comes with a low probability of profit, and vice versa. There\'s no free lunch.', '')
+      ];
+      if (fin(pop)) out.splice(3, 0, R('Probability of profit', pct(pop), 'Model chance the position finishes profitable at expiry (stock treated as lognormal at your IV).', 'A model number, not a forecast. Real returns have fatter tails, and a high win rate usually means small wins and occasional large losses.', ''));
+      return { out: out, pre: chart, extra: '<div class="rl" style="margin-top:12px">P/L at expiry (' + v.n + ' contract' + (v.n === 1 ? '' : 's') + ')</div><div class="mini"><div class="mc">' + rows + '</div></div>',
+        f: 'Long call: BE = K + prem; max loss = prem\nLong put: BE = K − prem; max profit = K − prem\nCovered call: BE = S₀ − prem; max profit = K − S₀ + prem\nCash-secured put: BE = K − prem; max loss = K − prem\nDebit spread: max loss = debit; max profit = (K2−K1) − debit\nCredit spread: max profit = credit; max loss = (K2−K1) − credit\n$ = per-share × 100 × contracts\nToday curve = cash at entry + Σ leg values at T (Black-Scholes at your IV)\nProb. of profit = P(P/L at expiry > 0), ln S_T ~ N(ln S + (r − σ²/2)T, σ²T)', why: 'Desks define every trade by its payoff diagram first: what you can lose, what you can make, and where you break even.' };
+    } });
+
+  add({ id: 'whatif', m: 'op', t: 'Option What-If Grid', k: 'P/L BY STOCK MOVE × DAYS PASSED × IV CHANGE', ex: EXOP + ' Pick the option you hold (or sold) and read how model P/L per contract changes as the stock moves and time passes. Entry price is per share.',
+    in: [['type', 'Type', 'call', '', 'sel', [['call', 'Call'], ['put', 'Put']]], ['pos', 'Position', 'long', '', 'sel', [['long', 'Long (bought)'], ['short', 'Short (sold)']]], ['S', 'Stock price', 100, '$'], ['K', 'Strike', 105, '$'], ['d', 'Days to expiry', 30, 'd'], ['iv', 'Implied vol (IV)', 30, '%'], ['px', 'Entry price per share', 1.67, '$'], ['r', 'Risk-free rate', 4.3, '%'], ['q', 'Dividend yield', 0, '%'], ['dv', 'IV change (vol pts)', 0, 'pts'], ['mv', 'Row step (stock move)', 3, '%']],
+    run: function (v) {
+      if (!(v.S > 0 && v.K > 0)) return { err: 'Stock price and strike must be above zero.' };
+      if (!(v.d > 0)) return { err: 'Days to expiry must be above zero.' };
+      if (!(v.iv > 0)) return { err: 'IV must be above zero.' };
+      if (!(v.px >= 0)) return { err: 'Entry price can\'t be negative.' };
+      if (!(v.mv > 0 && v.mv <= 20)) return { err: 'Row step must be above 0% and at most 20%.' };
+      var sg = v.pos === 'short' ? -1 : 1, r = v.r / 100, q = v.q / 100, iv = v.iv / 100, shift = v.dv / 100, i, j;
+      var cols = [], fr = [0, 0.25, 0.5, 0.75, 1];
+      fr.forEach(function (f) { var e = Math.round(v.d * f); if (cols.indexOf(e) < 0) cols.push(e); });
+      var ivNow = Math.max(0.01, iv + shift), grid = [], maxAbs = 1;
+      for (i = -4; i <= 4; i++) {
+        var S2 = v.S * (1 + i * v.mv / 100), row = [];
+        for (j = 0; j < cols.length; j++) {
+          var Tleft = (v.d - cols[j]) / 365;
+          var pl = sg * (V.optValue(v.type, S2, v.K, r, ivNow, q, Tleft) - v.px) * 100;
+          row.push(pl); maxAbs = Math.max(maxAbs, Math.abs(pl));
+        }
+        grid.push({ i: i, S: S2, row: row });
+      }
+      var th = 'padding:5px 3px;color:var(--amber2);font-size:10px;font-weight:600;text-align:center';
+      var head = '<tr><th style="' + th + ';text-align:left">STOCK</th>' + cols.map(function (e, k) { return '<th style="' + th + '">' + (e === 0 ? 'NOW' : k === cols.length - 1 ? 'EXPIRY' : '+' + e + 'd') + '</th>'; }).join('') + '</tr>';
+      var body = grid.map(function (g) {
+        var mvp = g.i * v.mv, lab = (mvp > 0 ? '+' : mvp < 0 ? '\u2212' : '') + Math.abs(mvp).toFixed(1).replace(/\.0$/, '') + '%';
+        return '<tr><td style="padding:5px 4px 5px 0;white-space:nowrap;' + (g.i === 0 ? 'font-weight:700;color:#fff' : 'color:var(--txt)') + '">' + g.S.toFixed(2) + '<br><span style="color:var(--dim);font-size:10px;font-weight:400">' + (g.i === 0 ? 'spot' : lab) + '</span></td>'
+          + g.row.map(function (pl) {
+            var a = 0.07 + 0.38 * Math.abs(pl) / maxAbs, bg = pl >= 0 ? 'rgba(0,255,102,' + a.toFixed(2) + ')' : 'rgba(255,59,92,' + a.toFixed(2) + ')';
+            return '<td style="padding:6px 2px;text-align:center;background:' + bg + ';border:1px solid var(--bg)">' + kfmt(pl) + '</td>';
+          }).join('') + '</tr>';
+      }).join('');
+      var valNow = V.optValue(v.type, v.S, v.K, r, iv, q, v.d / 365), plNow = sg * (valNow - v.px) * 100;
+      var be = v.type === 'call' ? v.K + v.px : v.K - v.px;
+      var maxLoss = sg > 0 ? v.px * 100 : (v.type === 'call' ? Infinity : (v.K - v.px) * 100);
+      return { out: [
+        R('Model value now', money2(valNow) + ' (' + money(valNow * 100) + '/contract)', 'Black-Scholes value with the inputs above (no IV change applied).', 'The gap to your entry price is what the model says the position has gained or lost so far.', ''),
+        R('P/L now (' + (sg > 0 ? 'long' : 'short') + ')', (plNow >= 0 ? '+' : '') + money(plNow) + ' per contract', 'Model value now versus your entry price, ×100 shares.', '', plNow >= 0 ? 'g' : 'b', plNow >= 0 ? 'UP' : 'DOWN'),
+        R('Breakeven at expiry', money2(be), 'Stock price where the position makes or loses nothing at expiration.', '', ''),
+        R('Max loss', maxLoss === Infinity ? '∞' : money(maxLoss), sg > 0 ? 'Premium paid, if the option expires worthless.' : (v.type === 'call' ? 'A short call has no upper limit on loss.' : 'A short put loses most if the stock goes to zero.'), '', '')
+      ], extra: '<div class="rl" style="margin-top:12px">Model P/L per contract ($) \u00b7 IV ' + (shift ? (v.dv > 0 ? '+' : '') + v.dv + ' pts' : 'unchanged') + '</div><div style="overflow-x:auto;margin-top:6px"><table style="border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px">' + head + body + '</table></div>',
+        f: 'Cell = ± [ BS(S′, K, r, σ + Δσ, T − t, q) − entry ] × 100\nLong = +1, Short = −1. Last column is expiry (intrinsic value only).\nS′ = S × (1 + row move)', why: 'Read across a row to watch time decay work on the position, down a column to see stock-move risk (delta and gamma). Set an IV change to test an IV crush after earnings.' };
+    } });
+
+  add({ id: 'iv', m: 'op', t: 'Implied Volatility Solver', k: 'BACK OUT IV FROM AN OPTION PRICE', ex: EXOP,
+    in: [['type', 'Type', 'call', '', 'sel', [['call', 'Call'], ['put', 'Put']]], ['px', 'Option price (mid)', 2.5, '$'], ['S', 'Stock price', 100, '$'], ['K', 'Strike', 105, '$'], ['d', 'Days to expiry', 30, 'd'], ['r', 'Risk-free rate', 4.3, '%'], ['q', 'Dividend yield', 0, '%']],
+    run: function (v) {
+      var iv = V.impliedVol(v.px, v.S, v.K, v.r / 100, v.d / 365, v.q / 100, v.type);
+      if (!fin(iv)) return { err: 'Price is at or below intrinsic value, so there is no IV solution.' };
+      var em = V.expectedMove(v.S, iv, v.d);
+      return { out: [
+        R('Implied volatility', pct(iv), 'Annualized volatility the market is pricing into this option.', 'IV is the "price" of options. Compare it with the stock\'s own IV history (IV rank) and realized volatility: high IV = expensive options.', ''),
+        R('Implied 1σ move by expiry', '±' + money2(em), 'Move size the option price implies (~68% of outcomes inside, under the model).', '', '')
+      ], f: 'Find σ such that BS(S, K, r, σ, T, q) = market price\nNewton: σₙ₊₁ = σₙ − (BS(σₙ) − price) / vega(σₙ)\nFallback: bisection on [0, 1000%]', why: 'Desks quote options in IV, not dollars, so contracts with different strikes and dates can be compared.' };
+    } });
+
+  add({ id: 'em', m: 'op', t: 'Expected Move from IV', k: 'PRICE × IV × √(DAYS/365)', ex: EXOP,
+    in: [['S', 'Stock price', 100, '$'], ['iv', 'Implied vol', 30, '%'], ['d', 'Days', 7, 'd']],
+    run: function (v) {
+      var m = V.expectedMove(v.S, v.iv / 100, v.d);
+      return { out: [
+        R('1σ expected move', '±' + money2(m) + ' (±' + pct(m / v.S) + ')', 'Market-implied move size over the period.', 'About 68% of outcomes fall inside ±1σ under a normal model; real markets have fatter tails.', ''),
+        R('1σ range (~68%)', money2(v.S - m) + ' – ' + money2(v.S + m), '', '', ''),
+        R('2σ range (~95%)', money2(v.S - 2 * m) + ' – ' + money2(v.S + 2 * m), '', 'Moves beyond 2σ happen more often than the normal curve says (fat tails).', '')
+      ], f: 'Expected move = S × IV × √(days / 365)', why: 'Traders use it to judge whether an earnings move or a strike is inside what the market already prices.' };
+    } });
+
+  add({ id: 'parity', m: 'op', t: 'Put-Call Parity', k: 'C − P = S·e^(−qT) − K·e^(−rT)', ex: EXOP,
+    in: [['C', 'Call price', 1.67, '$'], ['P', 'Put price', 6.30, '$'], ['S', 'Stock price', 100, '$'], ['K', 'Strike', 105, '$'], ['d', 'Days to expiry', 30, 'd'], ['r', 'Risk-free rate', 4.3, '%'], ['q', 'Dividend yield', 0, '%']],
+    run: function (v) {
+      var T = v.d / 365, pp = V.parityPut(v.C, v.S, v.K, v.r / 100, T, v.q / 100), cc = V.parityCall(v.P, v.S, v.K, v.r / 100, T, v.q / 100), gap = v.P - pp;
+      return { out: [
+        R('Parity-implied put', money2(pp), 'What the put should cost given the call (European options).', '', ''),
+        R('Parity-implied call', money2(cc), 'What the call should cost given the put.', '', ''),
+        R('Gap (actual put − implied)', money2(gap), 'Mismatch between the quotes.', 'Small gaps are normal (American early exercise, dividends, borrow cost, bid/ask). Big gaps get arbitraged by market makers within seconds.', Math.abs(gap) < 0.1 ? 'g' : 'a', Math.abs(gap) < 0.1 ? 'IN LINE' : 'CHECK INPUTS')
+      ], f: 'C − P = S·e^(−qT) − K·e^(−rT)\nP = C − S·e^(−qT) + K·e^(−rT)', why: 'Parity ties calls, puts and stock together. It\'s why a covered call has the same payoff as a cash-secured put at the same strike.' };
+    } });
+
+/* ---- app_4_tvm.js ---- */
+  /* ===== TIME VALUE (12C / BA II Plus) ===== */
+  add({ id: 'tvm', m: 'tv', t: 'TVM Solver (12C / BA II Plus)', k: 'N · I/Y · PV · PMT · FV · BGN/END', ex: 'EXAMPLE: $300,000 loan, 6.5%, 30 yrs monthly → solve PMT. Cash you receive = +, cash you pay = − (calculator sign convention).',
+    in: [['solve', 'Solve for', 'pmt', '', 'sel', [['pmt', 'PMT'], ['fv', 'FV'], ['pv', 'PV'], ['n', 'N'], ['iy', 'I/Y']]], ['n', 'N (number of periods)', 360, ''], ['iy', 'I/Y (annual %)', 6.5, '%'], ['pv', 'PV', 300000, '$'], ['pmt', 'PMT', 0, '$'], ['fv', 'FV', 0, '$'], ['py', 'P/Y (periods per year)', 12, ''], ['bgn', 'Payment timing', 'end', '', 'sel', [['end', 'END (ordinary)'], ['bgn', 'BGN (annuity due)']]]],
+    run: function (v) {
+      var a = { n: v.n, iy: v.iy, py: v.py, pv: v.pv, pmt: v.pmt, fv: v.fv, bgn: v.bgn === 'bgn' };
+      var r = V.tvm(v.solve, a), lab = { pmt: 'PMT', fv: 'FV', pv: 'PV', n: 'N', iy: 'I/Y' }[v.solve];
+      if (!fin(r)) return { err: 'No solution. Check signs: money in (+) and money out (−) must both appear.' };
+      var disp = v.solve === 'n' ? num(r, 2) + ' periods (' + yrs(r / v.py) + ')' : v.solve === 'iy' ? num(r, 4) + '%' : money2(r);
+      var desc = { pmt: 'Payment per period. Negative = you pay it.', fv: 'Value at the end of N periods.', pv: 'What the future cash flows are worth today.', n: 'Periods needed to reach the goal.', iy: 'Annual rate that makes the cash flows balance.' }[v.solve];
+      var out = [R(lab, disp, desc, 'Same engine as the HP 12C and TI BA II Plus TVM keys (the solved field\'s own input is ignored).', '')];
+      if (v.solve === 'pmt') out.push(R('Total of payments', money2(Math.abs(r) * v.n), 'Sum of all payments over the life.', '', ''));
+      if (v.solve === 'pmt' && v.fv === 0 && v.pv > 0) out.push(R('Total interest', money2(Math.abs(r) * v.n - v.pv), 'Payments minus amount borrowed.', '', ''));
+      return { out: out, f: 'PV·(1+i)ᴺ + PMT·(1+i·b)·[(1+i)ᴺ − 1]/i + FV = 0\ni = (I/Y ÷ 100) ÷ P/Y;  b = 1 for BGN, 0 for END\nI/Y solved numerically (Newton + bisection)', why: 'Every loan, lease, annuity, pension and savings plan is a TVM problem. It\'s the core of the CFA Level I quant section.' };
+    } });
+
+  add({ id: 'npv', m: 'tv', t: 'NPV · IRR · Payback', k: 'CASH-FLOW ANALYSIS', ex: 'EXAMPLE: Excel docs case. Invest $70,000, then 12k, 15k, 18k, 21k, 26k. List cash flows separated by commas, starting at year 0.',
+    in: [['cfs', 'Cash flows (CF0, CF1, CF2 …)', '-70000, 12000, 15000, 18000, 21000, 26000', '', 'txt'], ['rate', 'Discount rate', 8, '%']],
+    run: function (v) {
+      var cfs = String(v.cfs).split(/[,\s;]+/).filter(Boolean).map(function (x) { try { return V.evalExpr(x); } catch (e) { return NaN; } });
+      if (cfs.length < 2 || cfs.some(function (x) { return !fin(x); })) return { err: 'Enter at least 2 numeric cash flows.' };
+      var npv = V.npv(v.rate / 100, cfs), irr = V.irr(cfs), pb = V.paybackPeriod(cfs), pi = cfs[0] < 0 ? (npv - cfs[0]) / -cfs[0] : NaN;
+      return { out: [
+        R('NPV @ ' + v.rate + '%', money2(npv), 'Value created today after paying for the required return.', 'NPV > 0 = clears the hurdle rate; < 0 = falls short. Corporate finance\'s primary decision rule.', npv > 0 ? 'g' : 'b', npv > 0 ? 'CLEARS HURDLE' : 'BELOW HURDLE'),
+        R('IRR', fin(irr) ? pct(irr, 2) : 'no solution', 'The discount rate at which NPV = 0: the project\'s own return.', 'Compare with your hurdle/WACC. IRR can mislead with multiple sign changes or projects of different size.', fin(irr) ? (irr > v.rate / 100 ? 'g' : 'b') : '', fin(irr) ? (irr > v.rate / 100 ? '> HURDLE' : '< HURDLE') : ''),
+        R('Payback period', fin(pb) ? yrs(pb) : 'never', 'Years until cumulative cash flow turns positive (undiscounted).', 'Simple liquidity check; ignores time value and cash after payback.', ''),
+        R('Profitability index', fin(pi) ? num(pi) : '—', 'PV of future flows per $1 invested.', 'Above 1.0 = positive NPV. Useful when capital is limited.', '')
+      ], f: 'NPV = Σ CFₜ / (1+r)ᵗ, t = 0…N\nIRR: r such that NPV(r) = 0\nPI = PV(CF₁…CFₙ) / |CF₀|', why: 'NPV/IRR are how corporations, PE funds and real-estate investors decide what to fund. Same as the 12C / BA II Plus CF worksheet.' };
+    } });
+
+  add({ id: 'amort', m: 'tv', t: 'Amortization Summary', k: 'PAYMENT · INTEREST · BALANCE BY YEAR', ex: 'EXAMPLE: $300,000 at 6.5% for 30 years.',
+    in: [['p', 'Loan amount', 300000, '$'], ['apr', 'APR', 6.5, '%'], ['y', 'Term', 30, 'yrs']],
+    run: function (v) {
+      if (!(v.p > 0 && v.y > 0)) return { err: 'Loan and term must be positive.' };
+      var a = V.amort(v.p, v.apr, v.y, 12), marks = [1, 5, 10, 15, 20, 25, 30].filter(function (y) { return y <= a.yearly.length; });
+      var rows = marks.map(function (y) { var r = a.yearly[y - 1]; return '<div class="mc"><h4>END OF YEAR ' + y + '</h4><div class="mrow"><span>Interest that year</span><span>' + money(r.interest) + '</span></div><div class="mrow"><span>Principal that year</span><span>' + money(r.principal) + '</span></div><div class="mrow"><span>Balance</span><span>' + money(r.balance) + '</span></div></div>'; }).join('');
+      return { out: [
+        R('Monthly payment', money2(a.pmt), 'Principal + interest only (no taxes/insurance).', '', ''),
+        R('Total interest', money(a.totalInterest), 'Interest paid over the full term if you never prepay.', 'Extra principal early saves the most, because early payments are mostly interest.', ''),
+        R('Year-1 split', money(a.y1Interest) + ' int / ' + money(a.y1Principal) + ' prin', 'How the first year\'s payments divide.', '', '')
+      ], extra: '<div class="mini">' + rows + '</div>', f: 'PMT = P × i / (1 − (1+i)^−n),  i = APR/12, n = years×12\nEach month: interest = balance × i; principal = PMT − interest', why: 'Banks use the same schedule. The BA II Plus AMORT worksheet gives the same numbers.' };
+    } });
+
+  add({ id: 'bond', m: 'tv', t: 'Bond Price · YTM · Duration', k: 'FIXED INCOME', ex: 'EXAMPLE: $1,000 face, 5% coupon, 10 years, semiannual, yield 6% → $925.61.',
+    in: [['solve', 'Solve for', 'price', '', 'sel', [['price', 'Price (from YTM)'], ['ytm', 'YTM (from price)']]], ['face', 'Face value', 1000, '$'], ['c', 'Coupon rate', 5, '%'], ['y', 'Years to maturity', 10, 'yrs'], ['f', 'Coupons per year', 2, ''], ['ytm', 'YTM (if solving price)', 6, '%'], ['px', 'Price (if solving YTM)', 925.61, '$']],
+    run: function (v) {
+      var ytm = v.solve === 'price' ? v.ytm : V.bondYTM(v.px, v.face, v.c, v.y, v.f), px = v.solve === 'price' ? V.bondPrice(v.face, v.c, v.ytm, v.y, v.f) : v.px;
+      var mac = V.macaulayDuration(v.face, v.c, ytm, v.y, v.f), mod = mac / (1 + ytm / 100 / v.f), cy = v.face * v.c / 100 / px;
+      return { out: [
+        v.solve === 'price' ? R('Bond price', money2(px), 'PV of coupons + face at the yield.', 'Price < face (discount) when yield > coupon; > face (premium) when yield < coupon.', '') : R('Yield to maturity', num(ytm, 4) + '%', 'Annualized return if held to maturity and coupons are reinvested at the same yield.', 'The number bond desks quote.', ''),
+        R('Current yield', pct(cy, 2), 'Annual coupon ÷ price.', 'Ignores the gain/loss to face at maturity.', ''),
+        R('Macaulay duration', yrs(mac), 'Weighted-average time to receive the cash flows.', '', ''),
+        R('Modified duration', num(mod, 2), 'Approx. % price change for a 1-point change in yield.', 'E.g. 7.5 → a 1% rise in rates drops price ~7.5%. That\'s why long bonds fell hard in 2022.', '')
+      ], f: 'Price = Σ C/(1+y/f)ᵗ + F/(1+y/f)ⁿ,  C = F×coupon/f\nYTM: solve Price(y) = market price\nMacD = Σ t·PV(CFₜ) / Price ÷ f;  ModD = MacD / (1 + y/f)', why: 'Duration is the main risk number on every fixed-income desk and drives how rate moves hit banks, insurers and growth stocks.' };
+    } });
+
+  add({ id: 'cagr', m: 'tv', t: 'CAGR · Rule of 72', k: 'GROWTH RATE · DOUBLING TIME', ex: 'EXAMPLE: $10,000 grows to $20,000 in 7 years; 10% rate for doubling time.',
+    in: [['a', 'Start value', 10000, '$'], ['b', 'End value', 20000, '$'], ['n', 'Years', 7, 'yrs'], ['r', 'Rate for doubling', 10, '%']],
+    run: function (v) {
+      return { out: [
+        R('CAGR', pct(V.cagr(v.a, v.b, v.n), 2), 'Constant yearly rate that turns start into end.', 'S&P 500 long-run ~10%/yr nominal with dividends, ~7% after inflation.', ''),
+        R('Rule of 72', yrs(V.rule72(v.r)), 'Quick mental math: 72 ÷ rate = years to double.', 'Good from ~6–10%; less precise at extremes.', ''),
+        R('Exact doubling time', yrs(V.exactDouble(v.r)), 'ln(2) / ln(1 + r).', '', '')
+      ], f: 'CAGR = (End/Start)^(1/years) − 1\nRule of 72: years ≈ 72 / rate%\nExact: ln 2 / ln(1 + r)', why: 'CAGR is the standard way funds report returns and companies report growth.' };
+    } });
+
+  add({ id: 'real', m: 'tv', t: 'Real Return (after inflation)', k: 'FISHER EQUATION · PURCHASING POWER', ex: 'EXAMPLE: 10% nominal return, 3% inflation; $10,000 over 10 years.',
+    in: [['n', 'Nominal return', 10, '%'], ['i', 'Inflation', 3, '%'], ['amt', 'Amount', 10000, '$'], ['y', 'Years', 10, 'yrs']],
+    run: function (v) {
+      var r = V.realReturn(v.n, v.i), pp = v.amt / Math.pow(1 + v.i / 100, v.y), grown = v.amt * Math.pow(1 + r / 100, v.y);
+      return { out: [
+        R('Real return', num(r, 2) + '%', 'What you gain in actual purchasing power.', 'Cash at 4% with 3% inflation earns ~1% real. Stocks have historically delivered ~6–7% real over long periods.', ''),
+        R('Future value in today\'s $', money(grown), 'Your amount after ' + v.y + ' years, in today\'s purchasing power.', '', ''),
+        R('Cash under the mattress', money(pp), 'What ' + money(v.amt) + ' in cash buys after ' + v.y + ' years of inflation.', '', '')
+      ], f: 'Real = (1 + nominal) / (1 + inflation) − 1   (Fisher)\nApprox: nominal − inflation', why: 'Pension funds and endowments set goals in real terms because inflation silently taxes returns.' };
+    } });
+
+/* ---- app_5_me.js ---- */
+  /* ===== JUSTIN'S MONEY ===== */
+  add({ id: 'split', m: 'me', t: 'Paycheck Split', k: '$800 INVEST · $500 CARD · $400 LIFE', ex: 'Your plan: $1,700 biweekly. Edit any number.',
+    in: [['pay', 'Paycheck (biweekly)', 1700, '$'], ['inv', 'Investing', 800, '$'], ['card', 'Card payoff', 500, '$'], ['life', 'Life budget (incl. TIDE)', 400, '$'], ['ppy', 'Paychecks per year', 26, '']],
+    run: function (v) {
+      var left = v.pay - v.inv - v.card - v.life, m = v.ppy / 12;
+      return { out: [
+        R('Unassigned', money2(left), left === 0 ? 'Every dollar has a job.' : left > 0 ? 'Left over each paycheck.' : 'Over-assigned: the buckets add up to more than the paycheck.', '', left >= 0 ? 'g' : 'b', left === 0 ? 'BALANCED' : left > 0 ? 'SURPLUS' : 'SHORT'),
+        R('Investing', money(v.inv) + ' · ' + pct(v.inv / v.pay, 0), '≈ ' + money(v.inv * m) + '/month · ' + money(v.inv * v.ppy) + '/year.', 'Saving ~47% of take-home is far above the commonly cited 15–20% guideline.', ''),
+        R('Card', money(v.card) + ' · ' + pct(v.card / v.pay, 0), '≈ ' + money(v.card * m) + '/month · ' + money(v.card * v.ppy) + '/year.', '', ''),
+        R('Life (TIDE + $400 rule)', money(v.life) + ' · ' + pct(v.life / v.pay, 0), '≈ ' + money(v.life * m) + '/month. Options/0DTE money comes only from here, never from investing.', '', '')
+      ], f: 'Monthly ≈ per-paycheck × 26 / 12\nAnnual = per-paycheck × 26\nUnassigned = Pay − Σ buckets', why: '"Pay yourself first": automating the split before spending is what makes the plan stick.' };
+    } });
+
+  add({ id: 'card', m: 'me', t: 'Card Payoff', k: 'PAYOFF DATE · TOTAL INTEREST', ex: 'EXAMPLE balance/APR. Enter your real statement numbers. $500 biweekly ≈ $1,083/mo.',
+    in: [['bal', 'Balance', 5000, '$'], ['apr', 'APR', 24, '%'], ['pmt', 'Monthly payment', 1083, '$'], ['extra', 'New purchase to test', 1500, '$']],
+    run: function (v) {
+      var o = V.cardPayoff(v.bal, v.apr, v.pmt), never = o.months === Infinity;
+      var out = [
+        R('Debt-free', never ? 'Never' : monthsLabel(o.months) + ' (' + o.months + ' mo)', never ? 'Payment doesn\'t cover monthly interest, so the balance grows.' : 'Month the balance hits $0 if you add no new charges (JST calendar).', '', never ? 'b' : o.months <= 12 ? 'g' : 'a', never ? 'NO PAYOFF' : o.months <= 12 ? '≤ 1 YEAR' : '> 1 YEAR'),
+        R('Total interest', money2(o.interest), 'Cost of carrying the balance until it\'s gone.', 'Card APRs (~20–30%) beat the long-run return of almost any investment, so paying them down is a guaranteed return equal to the APR.', ''),
+        R('Monthly interest right now', money2(v.bal * v.apr / 1200), 'What this month\'s balance costs.', '', '')
+      ];
+      if (v.extra > 0 && !never) {
+        var o2 = V.cardPayoff(v.bal + v.extra, v.apr, v.pmt);
+        out.push(R('If you add ' + money(v.extra), o2.months === Infinity ? 'Never' : '+' + (o2.months - o.months) + ' mo · +' + money2(o2.interest - o.interest) + ' interest', 'True cost of the new purchase: ' + money2(v.extra + o2.interest - o.interest) + ' total, payoff moves to ' + (o2.months === Infinity ? 'never' : monthsLabel(o2.months)) + '.', '', 'a', 'TRUE COST'));
+      }
+      return { out: out, f: 'Each month: interest = balance × APR/12; balance += interest − payment\nMonths ≈ −ln(1 − i·B/P) / ln(1+i)', why: 'Same math the card issuer uses. Seeing total interest turns "minimum payment" into a real number.' };
+    } });
+
+  add({ id: 'grow', m: 'me', t: 'Investing Growth → 2030 & Age 40', k: 'LOW · MID · HIGH SCENARIOS', ex: 'Contribution = $800 × 26 / 12 ≈ $1,733/mo. Starting balance is an EXAMPLE (0); enter yours. Scenarios, not forecasts.',
+    in: [['bal', 'Current invested balance', 0, '$'], ['mo', 'Monthly contribution', 1733, '$'], ['lo', 'Low return', 4, '%'], ['mid', 'Mid return', 7, '%'], ['hi', 'High return', 10, '%'], ['age', 'Your age now', 22, ''], ['tage', 'Target age', 40, ''], ['ty', 'Target year', 2030, '']],
+    run: function (v) {
+      var y1 = Math.max(0, (Date.UTC(v.ty, 11, 31, 15) - Date.now()) / (365.25 * 864e5)), y2 = Math.max(0, v.tage - v.age);
+      function card(title, y) {
+        var c = v.bal + v.mo * Math.round(y * 12);
+        return '<div class="mc"><h4>' + title + ' · ' + y.toFixed(1) + ' YRS · YOU PUT IN ' + money(c) + '</h4>' + [['Low ' + v.lo + '%', v.lo], ['Mid ' + v.mid + '%', v.mid], ['High ' + v.hi + '%', v.hi]].map(function (s, i) { return '<div class="mrow' + (i === 1 ? ' hl' : '') + '"><span>' + s[0] + '</span><span>' + money(V.fvSeries(v.bal, v.mo, s[1], y)) + '</span></div>'; }).join('') + '</div>';
+      }
+      var mid40 = V.fvSeries(v.bal, v.mo, v.mid, y2), put40 = v.bal + v.mo * Math.round(y2 * 12), midY = V.fvSeries(v.bal, v.mo, v.mid, y1);
+      return { out: [
+        R('Mid case, end of ' + v.ty, money(midY), y1.toFixed(1) + ' years from today at ' + v.mid + '%/yr.', '', ''),
+        R('Mid case at age ' + v.tage, money(mid40), money(mid40 - put40) + ' of that is market growth on top of the ' + money(put40) + ' you put in.', 'Low/mid/high are planning scenarios, not predictions. The S&P 500 (VOO\'s index) has averaged ~10%/yr nominal long-run, with big down years along the way.', '')
+      ], extra: '<div class="mini">' + card('END OF ' + v.ty, y1) + card('AGE ' + v.tage, y2) + '</div>', f: 'FV = PV(1+i)ⁿ + PMT × [(1+i)ⁿ − 1] / i\ni = annual rate / 12, n = months', why: 'Shows why time in the market and steady contributions matter more than timing.' };
+    } });
+
+  add({ id: 'va', m: 'me', t: 'VA Home Loan', k: '0% DOWN · NO PMI · FUNDING FEE', ex: 'EXAMPLE house price, rate and taxes. VA funding fee 2.15% = first use with 0% down (0% with a VA disability rating). Verify the current fee at va.gov.',
+    in: [['price', 'Home price', 400000, '$'], ['down', 'Down payment', 0, '$'], ['rate', 'Interest rate', 6.25, '%'], ['y', 'Term', 30, 'yrs'], ['ff', 'VA funding fee', 2.15, '%'], ['tax', 'Property tax (annual % of price)', 1.0, '%'], ['ins', 'Homeowners insurance (annual)', 1800, '$'], ['hoa', 'HOA (monthly)', 0, '$']],
+    run: function (v) {
+      var base = v.price - v.down, fee = base * v.ff / 100, loan = base + fee, pi = V.loanPmt(loan, v.rate, v.y * 12), tx = v.price * v.tax / 1200, ins = v.ins / 12, piti = pi + tx + ins + v.hoa;
+      return { out: [
+        R('Monthly payment (PITI + HOA)', money2(piti), 'Principal & interest ' + money2(pi) + ' + tax ' + money2(tx) + ' + insurance ' + money2(ins) + (v.hoa ? ' + HOA ' + money2(v.hoa) : '') + '.', 'Lenders typically look for total debt payments ≤ ~41% of gross income (VA residual-income test also applies).', ''),
+        R('Loan amount (fee financed)', money(loan), 'Funding fee ' + money(fee) + ' rolled into the loan.', 'No PMI on VA loans saves roughly 0.5–1% of the loan per year vs a low-down conventional loan.', ''),
+        R('Total interest over term', money(pi * v.y * 12 - loan), '', '', '')
+      ], f: 'Loan = (Price − Down) × (1 + funding fee)\nP&I = L·i / (1 − (1+i)^−n)\nPITI = P&I + Tax/12 + Insurance/12 (+ HOA)', why: 'The VA benefit\'s biggest edges are 0% down and no PMI. This shows the real monthly cost.' };
+    } });
+
+  add({ id: 'car', m: 'me', t: 'Car: Loan vs Cash', k: 'TOTAL COST · OPPORTUNITY COST', ex: 'EXAMPLE: $45,000 car (e.g. a Tesla), 6.5% APR, 60 months, 7% investing return.',
+    in: [['price', 'Car price (out the door)', 45000, '$'], ['down', 'Down payment (if loan)', 5000, '$'], ['apr', 'Loan APR', 6.5, '%'], ['m', 'Loan term', 60, 'mo'], ['ret', 'What your money could earn invested', 7, '%']],
+    run: function (v) {
+      var L = v.price - v.down, p = V.loanPmt(L, v.apr, v.m), interest = p * v.m - L;
+      var loanPath = L * Math.pow(1 + v.ret / 1200, v.m), cashPath = V.fvSeries(0, p, v.ret, v.m / 12), diff = cashPath - loanPath;
+      return { out: [
+        R('Loan payment', money2(p) + '/mo', 'Total interest paid: ' + money(interest) + '.', '', ''),
+        R('Cash vs loan after ' + v.m + ' mo', (diff >= 0 ? 'Cash ahead ' : 'Loan ahead ') + money(Math.abs(diff)), 'Both paths spend the same money each month. Cash path: pay in full, then invest what would have been the payment. Loan path: keep ' + money(L) + ' invested and make payments.', 'When the loan APR is above your expected return, cash usually wins; when below, financing can win. Returns aren\'t guaranteed; loan interest is.', diff >= 0 ? 'g' : 'a', diff >= 0 ? 'CASH CHEAPER' : 'LOAN CHEAPER'),
+        R('Ending wealth', 'Cash ' + money(cashPath) + ' · Loan ' + money(loanPath), '', '', '')
+      ], f: 'PMT = L·i/(1−(1+i)^−n)\nLoan path: L × (1 + r/12)ⁿ\nCash path: PMT × [(1+r/12)ⁿ − 1] / (r/12)', why: 'Compares the guaranteed cost of interest with the uncertain return of investing instead.' };
+    } });
+
+  add({ id: 'job', m: 'me', t: 'Job Offer Compare (ASML vs AWS)', k: 'BASE + BONUS + RSU VESTING ÷ COST OF LIVING', ex: 'EXAMPLE placeholder offers, NOT real ASML/AWS numbers. Vest = % per year, comma-separated (Amazon often uses 5,15,40,40). COL index: 100 = national average.',
+    in: [['an', 'Offer A name', 'ASML (AZ)', '', 'txt'], ['ab', 'A base salary', 95000, '$'], ['abo', 'A bonus', 10, '%'], ['as1', 'A sign-on yr1', 5000, '$'], ['as2', 'A sign-on yr2', 0, '$'], ['ar', 'A RSU grant total', 20000, '$'], ['av', 'A vest % by year', '33.3,33.3,33.4', '', 'txt'], ['ac', 'A cost-of-living index', 103, ''], ['at', 'A state income tax', 2.5, '%'],
+      ['bn', 'Offer B name', 'AWS (VA)', '', 'txt'], ['bb', 'B base salary', 120000, '$'], ['bbo', 'B bonus', 0, '%'], ['bs1', 'B sign-on yr1', 30000, '$'], ['bs2', 'B sign-on yr2', 20000, '$'], ['br', 'B RSU grant total', 60000, '$'], ['bv', 'B vest % by year', '5,15,40,40', '', 'txt'], ['bc', 'B cost-of-living index', 118, ''], ['bt', 'B state income tax', 5.75, '%']],
+    run: function (v) {
+      function sched(s) { return String(s).split(/[,\s]+/).filter(Boolean).map(Number).filter(fin); }
+      function comp(base, bo, s1, s2, rsu, vest, col, tax) {
+        var out = []; for (var y = 0; y < 4; y++) { var g = base + base * bo / 100 + (y === 0 ? s1 : y === 1 ? s2 : 0) + rsu * (vest[y] || 0) / 100; out.push({ g: g, adj: g * (1 - tax / 100) * 100 / col }); } return out;
+      }
+      var A = comp(v.ab, v.abo, v.as1, v.as2, v.ar, sched(v.av), v.ac, v.at), B = comp(v.bb, v.bbo, v.bs1, v.bs2, v.br, sched(v.bv), v.bc, v.bt);
+      var tA = A.reduce(function (s, x) { return s + x.adj; }, 0), tB = B.reduce(function (s, x) { return s + x.adj; }, 0);
+      var cards = [0, 1, 2, 3].map(function (y) { return '<div class="mc"><h4>YEAR ' + (y + 1) + ' · GROSS → ADJUSTED</h4><div class="mrow"><span>' + esc(v.an) + '</span><span>' + money(A[y].g) + ' → ' + money(A[y].adj) + '</span></div><div class="mrow"><span>' + esc(v.bn) + '</span><span>' + money(B[y].g) + ' → ' + money(B[y].adj) + '</span></div></div>'; }).join('');
+      return { out: [
+        R('4-yr adjusted total', esc(v.an) + ' ' + money(tA) + ' · ' + esc(v.bn) + ' ' + money(tB), 'Total comp after state income tax, divided by cost of living (in national-average dollars).', 'Back-loaded vesting (5/15/40/40) makes year-1 pay look lower and rewards staying 4 years; leaving early forfeits unvested RSUs. RSU value also moves with the stock price.', ''),
+        R('Higher adjusted 4-yr value', esc(tA >= tB ? v.an : v.bn) + ' by ' + money(Math.abs(tA - tB)), 'Based only on the numbers entered.', 'Not counted: federal tax (same for both), 401k match, benefits, career growth, location fit.', '')
+      ], extra: '<div class="mini">' + cards + '</div>', f: 'Year comp = Base + Base×Bonus% + Sign-on(yr) + RSU grant × Vest%(yr)\nAdjusted = Year comp × (1 − state tax) × 100 / COL index', why: 'Big-tech recruiters quote "total comp"; this un-bundles it the way a comp analyst would.' };
+    } });
+
+/* ---- app_6_lib.js ---- */
+  /* ===== FORMULA LIBRARY: [name, category, formula, variables, example, why, scratch expr, scratch vars] ===== */
+  var L = [
+    ['Cash Conversion Cycle', 'Company', 'CCC = DSO + DIO − DPO', 'DSO=AR/Rev×365, DIO=Inv/COGS×365, DPO=AP/COGS×365', 'DSO 36.5 + DIO 48.7 − DPO 42.6 = 42.6 days', 'Cash tied up in operations; negative = suppliers fund growth.', 'dso+dio-dpo', 'dso=36.5, dio=48.7, dpo=42.6'],
+    ['Gross margin', 'Company', '(Revenue − COGS) / Revenue', 'COGS = cost of goods sold', '(10,000 − 5,800) / 10,000 = 42%', 'Pricing power.', '(rev-cogs)/rev', 'rev=10000, cogs=5800'],
+    ['Operating margin', 'Company', 'EBIT / Revenue', 'EBIT = operating income', '2,000 / 10,000 = 20%', 'Core profitability after overhead.', 'ebit/rev', 'ebit=2000, rev=10000'],
+    ['Net margin', 'Company', 'Net income / Revenue', '', '1,460 / 10,000 = 14.6%', 'Bottom-line profitability.', 'ni/rev', 'ni=1460, rev=10000'],
+    ['Free cash flow', 'Company', 'FCF = CFO − Capex', 'CFO = cash from operations', '2,100 − 700 = 1,400', 'Cash available to owners.', 'cfo-capex', 'cfo=2100, capex=700'],
+    ['FCF margin', 'Company', 'FCF / Revenue', '', '1,400 / 10,000 = 14%', 'Cash profitability.', 'fcf/rev', 'fcf=1400, rev=10000'],
+    ['Owner earnings (Buffett)', 'Company', 'NI + D&A − Maintenance capex − ΔWC', 'ΔWC = increase in working capital', '1,460 + 500 − 450 − 60 = 1,450', 'Cash an owner could take out without hurting the business.', 'ni+da-mcx-dwc', 'ni=1460, da=500, mcx=450, dwc=60'],
+    ['NOPAT', 'Company', 'EBIT × (1 − t)', 't = tax rate', '2,000 × 0.79 = 1,580', 'Operating profit independent of debt.', 'ebit*(1-t)', 'ebit=2000, t=0.21'],
+    ['ROIC', 'Company', 'NOPAT / (Debt + Equity − Cash)', '', '1,580 / 7,500 = 21.1%', 'Return on capital: the moat metric.', 'ebit*(1-t)/(debt+eq-cash)', 'ebit=2000, t=0.21, debt=3000, eq=6000, cash=1500'],
+    ['ROE', 'Company', 'Net income / Equity', '', '1,460 / 6,000 = 24.3%', 'Return to shareholders.', 'ni/eq', 'ni=1460, eq=6000'],
+    ['DuPont ROE', 'Company', '(NI/Rev) × (Rev/Assets) × (Assets/Equity)', 'margin × turnover × leverage', '14.6% × 0.714 × 2.33 = 24.3%', 'Splits ROE into quality vs leverage.', '(ni/rev)*(rev/ta)*(ta/eq)', 'ni=1460, rev=10000, ta=14000, eq=6000'],
+    ['ROA', 'Company', 'Net income / Total assets', '', '1,460 / 14,000 = 10.4%', 'Asset efficiency.', 'ni/ta', 'ni=1460, ta=14000'],
+    ['Enterprise value', 'Valuation', 'Mkt cap + Debt + Preferred + Minority − Cash', '', '30,000 + 3,000 − 1,500 = 31,500', 'Whole-firm price.', 'mc+debt-cash', 'mc=30000, debt=3000, cash=1500'],
+    ['EV / EBITDA', 'Valuation', 'EV / EBITDA', 'EBITDA = EBIT + D&A', '31,500 / 2,500 = 12.6x', 'Capital-structure-neutral multiple.', 'ev/ebitda', 'ev=31500, ebitda=2500'],
+    ['P/E', 'Valuation', 'Price / EPS', '', '60 / 2.92 = 20.5x', 'Price per $1 of earnings.', 'px/eps', 'px=60, eps=2.92'],
+    ['Forward P/E', 'Valuation', 'Price / Next-12m EPS', '', '60 / 3.30 = 18.2x', 'Expectations-based multiple.', 'px/feps', 'px=60, feps=3.3'],
+    ['PEG', 'Valuation', 'P/E ÷ EPS growth (%)', '', '20.5 / 12 = 1.71', 'Growth-adjusted P/E (Peter Lynch).', 'px/eps/g', 'px=60, eps=2.92, g=12'],
+    ['FCF yield', 'Valuation', 'FCF / Market cap', '', '1,400 / 30,000 = 4.7%', 'Cash return on the price.', 'fcf/mc', 'fcf=1400, mc=30000'],
+    ['Earnings yield', 'Valuation', 'EPS / Price  (or EBIT / EV)', '', '2.92 / 60 = 4.9%', 'Compare with bond yields.', 'eps/px', 'eps=2.92, px=60'],
+    ['P/S', 'Valuation', 'Market cap / Revenue', '', '30,000 / 10,000 = 3.0x', 'For unprofitable growers.', 'mc/rev', 'mc=30000, rev=10000'],
+    ['P/B', 'Valuation', 'Market cap / Book equity', '', '30,000 / 6,000 = 5.0x', 'Banks and insurers.', 'mc/bv', 'mc=30000, bv=6000'],
+    ['Net debt / EBITDA', 'Credit', '(Debt − Cash) / EBITDA', '', '1,500 / 2,500 = 0.6x', 'Leverage; the rating-agency classic.', '(debt-cash)/ebitda', 'debt=3000, cash=1500, ebitda=2500'],
+    ['Interest coverage', 'Credit', 'EBIT / Interest expense', '', '2,000 / 150 = 13.3x', 'Debt-service safety.', 'ebit/int', 'ebit=2000, int=150'],
+    ['Current ratio', 'Credit', 'Current assets / Current liabilities', '', '4,500 / 2,500 = 1.8', 'Short-term liquidity.', 'ca/cl', 'ca=4500, cl=2500'],
+    ['Quick ratio', 'Credit', '(Current assets − Inventory) / Current liabilities', '', '3,600 / 2,500 = 1.44', 'Liquidity without inventory.', '(ca-inv)/cl', 'ca=4500, inv=900, cl=2500'],
+    ['Altman Z-score', 'Credit', '1.2A + 1.4B + 3.3C + 0.6D + 1.0E', 'A=WC/TA B=RE/TA C=EBIT/TA D=MVE/TL E=Sales/TA', '>2.99 safe, <1.81 distress', 'Bankruptcy-risk screen.', '1.2*A+1.4*B+3.3*C+0.6*D+E', 'A=0.143, B=0.357, C=0.143, D=3.75, E=0.714'],
+    ['Piotroski F-score', 'Quality', 'Sum of 9 pass/fail tests', 'Profitability 4, balance sheet 3, efficiency 2', '8–9 strong, 0–2 weak', 'Is the business improving?', '', ''],
+    ['Capex intensity', 'Company', 'Capex / Revenue', '', '700 / 10,000 = 7%', 'Capital hunger.', 'capex/rev', 'capex=700, rev=10000'],
+    ['Rule of 40', 'Company', 'Revenue growth % + FCF margin %', '', '14 + 14 = 28', 'Growth vs profit balance (SaaS).', 'g+m', 'g=14, m=14'],
+    ['Revenue CAGR', 'Growth', '(End / Start)^(1/n) − 1', '', '(10,000/6,000)^(1/5) − 1 = 10.8%', 'Smoothed growth.', '(e/s)^(1/n)-1', 'e=10000, s=6000, n=5'],
+    ['Dilution / buyback', 'Capital return', '(Shares now − Shares prior) / Shares prior', '', '(500 − 510)/510 = −2.0%', 'Is your ownership slice growing?', '(s1-s0)/s0', 's1=500, s0=510'],
+    ['Shareholder yield', 'Capital return', '(Buybacks + Dividends) / Market cap', '', '(900+300)/30,000 = 4%', 'Total cash returned.', '(bb+div)/mc', 'bb=900, div=300, mc=30000'],
+    ['DCF present value', 'Valuation', 'PV = Σ FCFₜ / (1+WACC)ᵗ', '', '1,000 / 1.09 = 917.4', 'Core of intrinsic value.', 'cf/(1+w)^t', 'cf=1000, w=0.09, t=1'],
+    ['Terminal value (Gordon)', 'Valuation', 'TV = FCF_N × (1+g) / (WACC − g)', 'g = perpetual growth < WACC', '2,000×1.025/(0.09−0.025) = 31,538', 'Value beyond the forecast window.', 'f*(1+g)/(w-g)', 'f=2000, g=0.025, w=0.09'],
+    ['WACC', 'Valuation', 'E/V·Re + D/V·Rd·(1−t)', 'Re from CAPM, Rd = pre-tax cost of debt', '0.9×10% + 0.1×5%×0.79 = 9.4%', 'Discount rate / hurdle.', 'e/v*re+d/v*rd*(1-t)', 'e=90, d=10, v=100, re=0.10, rd=0.05, t=0.21'],
+    ['CAPM cost of equity', 'Valuation', 'Re = Rf + β × (Rm − Rf)', 'Rf risk-free, β beta, Rm−Rf equity risk premium', '4.3% + 1.2×5% = 10.3%', 'Required return on a stock.', 'rf+b*erp', 'rf=0.043, b=1.2, erp=0.05'],
+    ['Reverse DCF', 'Valuation', 'Solve g: DCF(g)/shares = Price', '', 'The app solves it numerically', 'What the market assumes.', '', ''],
+    ['Margin of safety', 'Valuation', '(Value − Price) / Value', '', '(72 − 60)/72 = 16.7%', 'Cushion for being wrong (Graham).', '(iv-px)/iv', 'iv=72, px=60'],
+    ['Graham number', 'Valuation', '√(22.5 × EPS × BVPS)', '', '√(22.5×2.92×12) = 28.08', 'Deep-value ceiling.', 'sqrt(22.5*eps*bvps)', 'eps=2.92, bvps=12'],
+    ['Black-Scholes call', 'Options', 'C = S·N(d1) − K·e^(−rT)·N(d2)', 'd1=[ln(S/K)+(r+σ²/2)T]/(σ√T), d2=d1−σ√T', 'S=K=100, r=5%, σ=20%, T=1 → 10.45', 'Fair value of a call.', 'S*N(d1)-K*exp(-r*T)*N(d1-s*sqrt(T))', 'S=100, K=100, r=0.05, s=0.2, T=1, d1=(ln(S/K)+(r+s^2/2)*T)/(s*sqrt(T))'],
+    ['Black-Scholes put', 'Options', 'P = K·e^(−rT)·N(−d2) − S·N(−d1)', '', 'Same inputs → 5.57', 'Fair value of a put.', 'K*exp(-r*T)*N(-(d1-s*sqrt(T)))-S*N(-d1)', 'S=100, K=100, r=0.05, s=0.2, T=1, d1=(ln(S/K)+(r+s^2/2)*T)/(s*sqrt(T))'],
+    ['Delta', 'Options', 'Δcall = N(d1);  Δput = N(d1) − 1', '', '0.637 for the textbook call', '$ change per $1 stock move.', 'N(d1)', 'd1=0.35'],
+    ['Gamma', 'Options', 'Γ = n(d1) / (S·σ·√T)', 'n = normal density', '0.0188', 'Rate of change of delta.', 'exp(-d1^2/2)/sqrt(2*pi)/(S*s*sqrt(T))', 'd1=0.35, S=100, s=0.2, T=1'],
+    ['Theta (call)', 'Options', 'Θ = −S·n(d1)·σ/(2√T) − rK·e^(−rT)·N(d2); ÷365 per day', '', '−6.41/yr = −0.0176/day', 'Time decay.', '(-S*exp(-d1^2/2)/sqrt(2*pi)*s/(2*sqrt(T))-r*K*exp(-r*T)*N(d1-s*sqrt(T)))/365', 'S=100, K=100, r=0.05, s=0.2, T=1, d1=0.35'],
+    ['Vega', 'Options', 'Vega = S·n(d1)·√T  (÷100 per vol pt)', '', '0.375 per vol point', 'Sensitivity to IV.', 'S*exp(-d1^2/2)/sqrt(2*pi)*sqrt(T)/100', 'S=100, d1=0.35, T=1'],
+    ['Rho (call)', 'Options', 'ρ = K·T·e^(−rT)·N(d2)  (÷100 per 1%)', '', '0.532 per 1%', 'Sensitivity to rates.', 'K*T*exp(-r*T)*N(d2)/100', 'K=100, T=1, r=0.05, d2=0.15'],
+    ['Prob. ITM', 'Options', 'Call: N(d2);  Put: N(−d2)', 'risk-neutral', '56.0% for the textbook call', 'Chance of expiring ITM (model).', 'N(d2)', 'd2=0.15'],
+    ['Expected move', 'Options', 'S × IV × √(days/365)', '', '100 × 0.30 × √(30/365) = 8.60', 'Market-implied 1σ move.', 'S*iv*sqrt(d/365)', 'S=100, iv=0.30, d=30'],
+    ['Put-call parity', 'Options', 'C − P = S − K·e^(−rT)', '', 'Put = 10.45 − 100 + 100·e^(−0.05) = 5.57', 'Arbitrage check.', 'C-S+K*exp(-r*T)', 'C=10.4506, S=100, K=100, r=0.05, T=1'],
+    ['Option breakevens', 'Options', 'Long call K+prem · Long put K−prem · Debit spread K1+debit', '', '105 strike, $2.50 → BE $107.50', 'Where P/L = 0 at expiry.', 'K+prem', 'K=105, prem=2.5'],
+    ['TVM equation', 'TVM', 'PV(1+i)ⁿ + PMT(1+ib)[(1+i)ⁿ−1]/i + FV = 0', 'b=1 for BGN', '$300k, 6.5%, 360 → −$1,896.20', 'All loans and annuities.', '', ''],
+    ['Loan payment', 'TVM', 'PMT = P·i / (1 − (1+i)^−n)', 'i periodic rate, n periods', '300,000 @ 6.5%/12, 360 → 1,896.20', 'Mortgage/car payment.', 'P*i/(1-(1+i)^-n)', 'P=300000, i=0.065/12, n=360'],
+    ['Future value', 'TVM', 'FV = PV(1+i)ⁿ', '', '10,000 × 1.08¹⁰ = 21,589', 'Compounding.', 'pv*(1+i)^n', 'pv=10000, i=0.08, n=10'],
+    ['Future value of annuity', 'TVM', 'FV = PMT × [(1+i)ⁿ − 1] / i', '', '500/mo, 7%, 10y → 86,542', 'Regular investing.', 'p*((1+i)^n-1)/i', 'p=500, i=0.07/12, n=120'],
+    ['NPV', 'TVM', 'Σ CFₜ / (1+r)ᵗ', '', 'Excel example → 1,188.44', 'Project value creation.', '-10000/1.1+3000/1.1^2+4200/1.1^3+6800/1.1^4', ''],
+    ['IRR', 'TVM', 'r such that NPV = 0', '', '−70k,12k,15k,18k,21k,26k → 8.66%', 'Project return.', '', ''],
+    ['Bond price', 'Fixed income', 'Σ C/(1+y)ᵗ + F/(1+y)ⁿ', 'per-period coupon & yield', '5% 10y @6% semi → 925.61', 'Bond valuation.', 'c*(1-(1+y)^-n)/y+F*(1+y)^-n', 'c=25, y=0.03, n=20, F=1000'],
+    ['Modified duration', 'Fixed income', 'MacD / (1 + y/f)', '', '≈ % price change per 1% yield move', 'Rate risk.', '', ''],
+    ['CAGR', 'Growth', '(End/Start)^(1/n) − 1', '', '100→200 in 5y = 14.87%', 'Standard growth rate.', '(e/s)^(1/n)-1', 'e=200, s=100, n=5'],
+    ['Rule of 72', 'Growth', 'Years to double ≈ 72 / rate%', '', '72 / 8 = 9 yrs', 'Mental math.', '72/r', 'r=8'],
+    ['Real return (Fisher)', 'Growth', '(1+nominal)/(1+inflation) − 1', '', '1.07/1.03 − 1 = 3.88%', 'Purchasing-power return.', '(1+n)/(1+i)-1', 'n=0.07, i=0.03'],
+    ['Sharpe ratio', 'Portfolio', '(Return − Rf) / Std dev', '', '(10% − 4.3%)/16% = 0.36', 'Return per unit of risk.', '(r-rf)/sd', 'r=0.10, rf=0.043, sd=0.16'],
+    ['Position size (fixed risk)', 'Risk', 'Shares = (Account × Risk%) / (Entry − Stop)', '', '($400 × 25%) / $2 = 50 sh', 'Caps the loss per trade.', 'acct*risk/(entry-stop)', 'acct=400, risk=0.25, entry=50, stop=48'],
+    ['Kelly fraction', 'Risk', 'f* = p − (1 − p)/b', 'p win prob, b win/loss ratio', 'p=0.55, b=1 → 10%', 'Theoretical optimal bet size (most pros use ½ Kelly or less).', 'p-(1-p)/b', 'p=0.55, b=1']
+  ];
+
+/* ---- app_7_ui.js ---- */
+  /* ===== STATE + RENDERING ===== */
+  var store = {}; try { store = JSON.parse(localStorage.getItem('vcalc.v1') || '{}'); } catch (e) { store = {}; }
+  function save() { try { localStorage.setItem('vcalc.v1', JSON.stringify(store)); } catch (e) { } }
+  var MODS = [['co', 'CO', 'COMPANY', 'Company analysis'], ['op', 'Δ', 'OPTIONS', 'Options lab'], ['tv', 'TVM', 'TIME $', 'Time value · 12C / BA II+'], ['me', 'JH', 'MY $', 'Justin\'s money'], ['lib', 'ƒ', 'FORMULAS', 'Formula library']];
+  var cur = store._tab || 'co';
+  function $(s) { return document.querySelector(s); }
+  function byId(id) { return C.filter(function (c) { return c.id === id; })[0]; }
+
+  function inputHTML(c, inp) {
+    var k = inp[0], lab = inp[1], def = inp[2], u = inp[3] || '', type = inp[4] || 'num', id = c.id + '__' + k;
+    var val = (store[c.id] && store[c.id][k] !== undefined) ? store[c.id][k] : def, da = ' data-c="' + c.id + '" data-k="' + k + '"';
+    if (type === 'chk') return '<label class="chk"><input type="checkbox"' + da + (val ? ' checked' : '') + '><span>' + esc(lab) + '<small>' + esc(u) + '</small></span></label>';
+    var h = '<div class="f' + (type === 'txt' || lab.length > 24 ? ' w' : '') + '"><label for="' + id + '">' + esc(lab) + '</label><div class="iw">';
+    if (type === 'sel') h += '<select id="' + id + '"' + da + '>' + inp[5].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    else if (type === 'txt') h += '<input id="' + id + '" type="text" autocomplete="off" autocapitalize="off" autocorrect="off"' + da + ' value="' + esc(val) + '">';
+    else h += (u === '$' ? '<span class="u">$</span>' : '') + '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off"' + da + ' value="' + esc(val) + '">' + (u && u !== '$' ? '<span class="u">' + esc(u) + '</span>' : '') + '<button class="pm" type="button" data-pm="' + id + '" aria-label="toggle sign">±</button>';
+    return h + '</div></div>';
+  }
+  function cardHTML(c) {
+    var open = store._open && store._open[c.id];
+    return '<section class="card' + (open ? ' open' : '') + '" id="card-' + c.id + '" data-search="' + esc((c.t + ' ' + c.k).toLowerCase()) + '"><button class="ch" type="button" data-toggle="' + c.id + '"><div><div class="t">' + esc(c.t) + '</div><div class="k">' + esc(c.k) + '</div></div><span class="ar">›</span></button><div class="cb"><div class="ex">' + esc(c.ex) + '</div><div class="grid">' + c.in.map(function (i) { return inputHTML(c, i); }).join('') + '</div><div class="res" id="res-' + c.id + '"></div></div></section>';
+  }
+  function readVals(c) {
+    var v = {};
+    c.in.forEach(function (inp) {
+      var k = inp[0], type = inp[4] || 'num', el = document.querySelector('[data-c="' + c.id + '"][data-k="' + k + '"]');
+      if (!el) { v[k] = inp[2]; return; }
+      if (type === 'chk') v[k] = el.checked;
+      else if (type === 'sel' || type === 'txt') v[k] = el.value;
+      else {
+        var s = el.value.replace(/[$,\s]/g, '');
+        try { v[k] = s === '' ? 0 : V.evalExpr(s); el.parentNode.style.borderColor = ''; } catch (e) { v[k] = NaN; el.parentNode.style.borderColor = 'var(--red)'; }
+      }
+    });
+    return v;
+  }
+  function compute(c) {
+    var box = document.getElementById('res-' + c.id); if (!box) return;
+    var v = readVals(c), bad = c.in.some(function (inp) { return (inp[4] || 'num') === 'num' && !fin(v[inp[0]]); });
+    if (bad) { box.innerHTML = '<div class="err">Check the highlighted input. Math like 1.2b or 800*26/12 is allowed.</div>'; return; }
+    var o; try { o = c.run(v); } catch (e) { box.innerHTML = '<div class="err">Calculation error: ' + esc(e.message) + '</div>'; return; }
+    if (o.err) { box.innerHTML = '<div class="err">' + esc(o.err) + '</div>'; return; }
+    box.innerHTML = (o.pre || '') + o.out.map(function (r) {
+      return '<div class="r ' + r.c + '"><div class="rt"><div><div class="rl">' + esc(r.l) + '</div><div class="rv">' + r.v + '</div></div>' + (r.bd ? '<span class="bd ' + r.c + '">' + esc(r.bd) + '</span>' : '') + '</div>' + (r.d ? '<div class="rd">' + esc(r.d) + '</div>' : '') + (r.i ? '<div class="ri"><b>INSTITUTIONAL READ ▸</b> ' + esc(r.i) + '</div>' : '') + '</div>';
+    }).join('') + (o.extra || '') + '<div class="fx">' + esc(o.f) + '</div>' + (o.why ? '<div class="why"><b>Why it matters:</b> ' + esc(o.why) + '</div>' : '');
+  }
+  function libHTML() {
+    var h = '<section class="card open" id="scratch"><div class="ch" style="cursor:default"><div><div class="t">Scratchpad: plug in any formula</div><div class="k">VARIABLES + EXPRESSION · WORKS OFFLINE</div></div></div><div class="cb" style="display:block"><div class="grid"><div class="f w"><label for="sp-vars">Variables (name=value, comma-separated)</label><div class="iw"><textarea id="sp-vars" autocapitalize="off" autocorrect="off" spellcheck="false">' + esc(store._spv || 'S=100, iv=0.30, d=30') + '</textarea></div></div><div class="f w"><label for="sp-expr">Expression</label><div class="iw"><input id="sp-expr" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(store._spe || 'S*iv*sqrt(d/365)') + '"></div></div></div><div class="res" id="sp-out"></div><div class="why">Operators + − * / ^ ( ) and % · functions sqrt ln log exp abs N (normal CDF) max min round · constants pi e · suffixes k m b (1.2b). Tap "Load into scratchpad" on any formula below.</div></div></section>';
+    return h + L.map(function (f, i) {
+      return '<div class="lib" data-search="' + esc((f[0] + ' ' + f[1] + ' ' + f[2] + ' ' + f[5]).toLowerCase()) + '"><div class="cat">' + esc(f[1].toUpperCase()) + '</div><h3>' + esc(f[0]) + '</h3><div class="fx">' + esc(f[2]) + '</div>' + (f[3] ? '<p><b>Variables:</b> ' + esc(f[3]) + '</p>' : '') + '<p><b>Example:</b> ' + esc(f[4]) + '</p><p><b>Why institutions use it:</b> ' + esc(f[5]) + '</p>' + (f[6] ? '<button class="btn" type="button" data-load="' + i + '">Load into scratchpad ▸</button>' : '') + '</div>';
+    }).join('');
+  }
+  function parseVars(s) {
+    var vars = {}, err = null;
+    s.split(/[,\n;]+/).forEach(function (p) {
+      p = p.trim(); if (!p || err) return;
+      var m = /^([A-Za-z_]\w*)\s*=\s*(.+)$/.exec(p);
+      if (!m) { err = 'Bad variable: "' + p + '"'; return; }
+      try { vars[m[1]] = V.evalExpr(m[2], vars); } catch (e) { err = m[1] + ': ' + e.message; }
+    });
+    return { vars: vars, err: err };
+  }
+  function runScratch() {
+    var vs = $('#sp-vars'), ex = $('#sp-expr'), out = $('#sp-out'); if (!vs) return;
+    store._spv = vs.value; store._spe = ex.value; save();
+    var pv = parseVars(vs.value);
+    if (pv.err) { out.innerHTML = '<div class="err">' + esc(pv.err) + '</div>'; return; }
+    try {
+      var r = V.evalExpr(ex.value, pv.vars);
+      out.innerHTML = '<div class="r"><div class="rl">Result</div><div class="rv">' + (fin(r) ? (r === 0 || (Math.abs(r) >= 1e-4 && Math.abs(r) < 1e15) ? r.toLocaleString('en-US', { maximumFractionDigits: 6 }) : r.toExponential(6)) : String(r)) + '</div></div>';
+    } catch (e) { out.innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }
+  }
+  function applySearch() {
+    var q = ($('#q').value || '').toLowerCase().trim();
+    document.querySelectorAll('main [data-search]').forEach(function (el) { el.classList.toggle('hidden', !!q && el.getAttribute('data-search').indexOf(q) < 0); });
+  }
+  function render() {
+    var m = MODS.filter(function (x) { return x[0] === cur; })[0] || MODS[0]; cur = m[0];
+    var h = '<div class="modhead">' + esc(m[3].toUpperCase()) + '</div>';
+    if (cur === 'op') h += '<div class="banner">⚠ EDUCATION ONLY. Options = TIDE + $400 life budget only, never investing money.</div>';
+    if (cur === 'lib') h += libHTML(); else C.filter(function (c) { return c.m === cur; }).forEach(function (c) { h += cardHTML(c); });
+    h += '<div class="foot">V-CALC MK.V · INFO ONLY · NO BUY / SELL / HOLD SIGNALS<br>Example values are hypothetical · all math runs on-device, offline</div>';
+    $('main').innerHTML = h;
+    document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === cur); });
+    if (cur === 'lib') runScratch(); else C.filter(function (c) { return c.m === cur; }).forEach(compute);
+    applySearch();
+  }
+  function setVal(t) { var cid = t.getAttribute('data-c'); if (!cid) return; store[cid] = store[cid] || {}; store[cid][t.getAttribute('data-k')] = t.type === 'checkbox' ? t.checked : t.value; save(); compute(byId(cid)); }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    $('nav').innerHTML = MODS.map(function (m) { return '<button type="button" data-tab="' + m[0] + '"><i>' + m[1] + '</i>' + m[2] + '</button>'; }).join('');
+    $('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; cur = b.getAttribute('data-tab'); store._tab = cur; save(); render(); window.scrollTo(0, 0); });
+    var main = $('main');
+    main.addEventListener('input', function (e) { var t = e.target; if (t.id === 'sp-vars' || t.id === 'sp-expr') { runScratch(); return; } setVal(t); });
+    main.addEventListener('change', function (e) { setVal(e.target); });
+    main.addEventListener('click', function (e) {
+      var tg = e.target.closest('[data-toggle]');
+      if (tg) { var id = tg.getAttribute('data-toggle'), card = document.getElementById('card-' + id); card.classList.toggle('open'); store._open = store._open || {}; store._open[id] = card.classList.contains('open'); save(); return; }
+      var pm = e.target.closest('[data-pm]');
+      if (pm) { var inp = document.getElementById(pm.getAttribute('data-pm')), s = inp.value.trim(); inp.value = s.charAt(0) === '-' ? s.slice(1) : '-' + s; inp.dispatchEvent(new Event('input', { bubbles: true })); return; }
+      var ld = e.target.closest('[data-load]');
+      if (ld) { var f = L[+ld.getAttribute('data-load')]; $('#sp-vars').value = f[7]; $('#sp-expr').value = f[6]; runScratch(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+    $('#q').addEventListener('input', function () {
+      var q = this.value.toLowerCase().trim();
+      if (q && cur !== 'lib') document.querySelectorAll('main .card').forEach(function (c) { if (c.getAttribute('data-search').indexOf(q) >= 0) c.classList.add('open'); });
+      applySearch();
+    });
+    function tick() {
+      var d = nowJST(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+      $('#clock').textContent = d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ' JST';
+      $('#net').innerHTML = navigator.onLine ? '<span class="on">● ONLINE</span> · OFFLINE-READY' : '<span class="on">● OFFLINE MODE</span> · ALL SYSTEMS GO';
+    }
+    tick(); setInterval(tick, 15000); window.addEventListener('online', tick); window.addEventListener('offline', tick);
+    var params = new URLSearchParams(location.search);
+    if (params.get('tab')) cur = params.get('tab');
+    if (params.get('open')) { store._open = store._open || {}; params.get('open').split(',').forEach(function (id) { store._open[id] = true; }); }
+    render();
+    if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+  });
+  window.VCALC_DEFS = { calcs: C, lib: L };
+})();
+
+</script>
+</body>
+</html>
